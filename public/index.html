@@ -139,7 +139,7 @@ function poll(){
   fetch(api(),{cache:'no-store'}).then(x=>x.json()).then(d=>{
     if(r!==room)return;let ch=conn!=='live'||peers!==d.n;conn='live';peers=d.n;
     if(dirty||!d.s){S=S||local()||DEF();dirty=false;post();ch=true}
-    else if(d.v!==lastV){lastV=d.v;S=d.s;keep();ch=true}
+    else if(d.v!==lastV){lastV=d.v;if(JSON.stringify(d.s)!==JSON.stringify(S)){S=d.s;keep();ch=true}}
     if(ch)render();
   }).catch(()=>{if(conn!=='off'){conn='off';render()}}).finally(()=>{if(r===room)pollT=setTimeout(poll,document.hidden?5000:1200)});
 }
@@ -153,12 +153,13 @@ function connect(){
   const guard=setTimeout(()=>{if(!opened&&ws===w)startPoll()},5000);
   w.onopen=()=>{opened=true;clearTimeout(guard);retry=0;fails=0;conn='live';send({t:'join',room});render()};
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
-    if(m.n)peers=m.n;
+    let ch=false;
+    if(m.n&&m.n!==peers){peers=m.n;ch=true}
     if(m.t==='state'){
-      if(m.s&&!dirty){S=m.s;keep()}
-      else{S=S||local()||DEF();dirty=false;send({t:'set',s:S})}
+      if(m.s&&!dirty){if(JSON.stringify(m.s)!==JSON.stringify(S)){S=m.s;keep();ch=true}}
+      else{S=S||local()||DEF();dirty=false;send({t:'set',s:S});ch=true}
     }
-    render()};
+    if(ch)render()};
   w.onclose=()=>{clearTimeout(guard);if(ws!==w)return;conn='off';render();
     if(!opened&&++fails>=2)return startPoll();
     setTimeout(()=>{if(room&&ws===w)connect()},Math.min(1000*2**retry++,10000))};
