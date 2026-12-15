@@ -5,6 +5,56 @@ const path = require('path');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
+
+// Match records live in Postgres when DATABASE_URL is set (e.g. a free Neon database).
+// Without it the app still works and records stay on each phone.
+let pool = null, dbReady = null;
+if (process.env.DATABASE_URL) {
+  const { Pool } = require('pg');
+  pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 3, idleTimeoutMillis: 30000 });
+  pool.on('error', e => console.error('db error', e.message));
+}
+function db() {
+  if (!pool) return Promise.reject(new Error('no database'));
+  if (!dbReady) dbReady = pool.query('CREATE TABLE IF NOT EXISTS matches (id text PRIMARY KEY, t bigint NOT NULL, data jsonb NOT NULL)')
+    .catch(e => { dbReady = null; throw e; });
+  return dbReady;
+}
+const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+function cleanMatch(m) {
+  if (!m || typeof m !== 'object') return null;
+  if (typeof m.id !== 'string' || !/^[a-z0-9]{4,40}$/.test(m.id)) return null;
+  if (!int(m.t, 1.6e12, Date.now() + 864e5)) return null;
+  if (!Array.isArray(m.n) || m.n.length !== 2 || !m.n.every(x => typeof x === 'string' && x.trim() && x.length <= 20)) return null;
+  if (!(m.w === 0 || m.w === 1) || !['sets', 'legs'].includes(m.u) || ![301, 501, 701].includes(m.start)) return null;
+  const pair = a => Array.isArray(a) && a.length === 2 && a.every(x => int(x, 0, 99));
+  if (!pair(m.sc) || !pair(m.lg) || !Array.isArray(m.f) || m.f.length !== 2) return null;
+  const f = m.f.map(x => x && int(x.pts, 0, 1e6) && int(x.vis, 0, 1e5) && int(x.t180, 0, 1e4) && int(x.ton, 0, 1e4) && int(x.hi, 0, 180)
+    ? { pts: x.pts, vis: x.vis, t180: x.t180, ton: x.ton, hi: x.hi } : null);
+  if (!f[0] || !f[1]) return null;
+  return { id: m.id, t: m.t, n: m.n.map(x => x.trim()), w: m.w, u: m.u, sc: m.sc, lg: m.lg, start: m.start, f };
+}
+// POST {matches:[...]} saves any the server hasn't seen, then returns every saved match.
+function matchesApi(req, res) {
+  const reply = (code, o) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(o)); };
+  if (!pool) return reply(503, { off: true });
+  let body = '';
+  req.on('data', c => { body += c; if (body.length > 600 * 1024) req.destroy(); });
+  req.on('end', async () => {
+    try {
+      await db();
+      let incoming = [];
+      if (req.method === 'POST') { try { incoming = (JSON.parse(body).matches || []).slice(0, 600); } catch { return reply(400, { error: 'bad json' }); } }
+      const good = incoming.map(cleanMatch).filter(Boolean);
+      for (const m of good) await pool.query('INSERT INTO matches (id, t, data) VALUES ($1, $2, $3) ON CONFLICT (id) DO NOTHING', [m.id, m.t, m]);
+      const { rows } = await pool.query('SELECT data FROM matches ORDER BY t LIMIT 5000');
+      reply(200, { matches: rows.map(r => r.data) });
+    } catch (e) {
+      console.error('records', e.message);
+      reply(503, { error: 'database unavailable' });
+    }
+  });
+}
 const PUB = path.join(__dirname, 'public');
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -16,6 +66,7 @@ const TYPES = {
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/healthz') { res.writeHead(200); return res.end('ok'); }
+  if (url.pathname === '/api/matches') return matchesApi(req, res);
   const api = url.pathname.match(/^\/api\/r\/([A-Z0-9]{4,8})$/);
   if (api) return roomApi(req, res, api[1], url.searchParams.get('id') || '');
   let file = url.pathname === '/' ? '/index.html' : url.pathname;

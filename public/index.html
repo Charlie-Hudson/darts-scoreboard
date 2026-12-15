@@ -325,13 +325,26 @@ function callOut(){
 /* records: every finished match is saved on each phone that saw it */
 const HK='darts:history';
 let HIST=[];try{HIST=JSON.parse(localStorage.getItem(HK))||[]}catch(e){}
-let showRec=false,recPick=null,wipe=false;
+let showRec=false,recPick=null,wipe=false,serverRec=null,syncing=false,syncAgain=false;
+// share records through the server when it has a database; otherwise they stay on this phone
+function syncRecords(){
+  if(syncing){syncAgain=true;return}syncing=true;
+  fetch('/api/matches',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({matches:HIST.slice(-500)})})
+  .then(r=>r.ok?r.json():Promise.reject(r.status))
+  .then(d=>{serverRec=true;const have=new Set(HIST.map(h=>h.id));let added=0;
+    (d.matches||[]).forEach(m=>{if(m&&m.id&&!have.has(m.id)){HIST.push(m);have.add(m.id);added++}});
+    if(added){HIST.sort((a,b)=>a.t-b.t);saveHist()}
+    if(added||showRec)render()})
+  .catch(()=>{const was=serverRec;serverRec=false;if(was!==false&&showRec)render()})
+  .finally(()=>{syncing=false;if(syncAgain){syncAgain=false;syncRecords()}});
+}
 const nk=n=>String(n).trim().toLowerCase();
 function saveHist(){try{localStorage.setItem(HK,JSON.stringify(HIST.slice(-500)))}catch(e){}}
 function recordMatch(){
   if(!S||!S.on||!S.mid||champ()===undefined||HIST.some(h=>h.id===S.mid))return;
   const w=champ(),f=[0,1].map(()=>({pts:0,vis:0,t180:0,ton:0,hi:0}));
   S.legs.forEach(l=>l.visits.forEach(v=>{const x=f[v.p],sc=v.b?0:v.s;x.vis++;x.pts+=sc;if(sc===180)x.t180++;if(sc>=100)x.ton++;if(l.win===v.p&&v===l.visits[l.visits.length-1])x.hi=Math.max(x.hi,sc)}));
+  setTimeout(syncRecords,0);
   HIST.push({id:S.mid,t:Date.now(),n:[...S.setup.names],w,u:SETS()?'sets':'legs',sc:SETS()?[setsWon(0),setsWon(1)]:[won(0),won(1)],lg:[won(0),won(1)],start:S.setup.start,f});
   saveHist();
 }
@@ -353,7 +366,7 @@ function players(){
 }
 function recordsView(){
   const back=`<button type="button" id="rb">← Back</button>`;
-  if(!HIST.length)return`<section class="recs"><div class="rh"><h1>Records</h1>${back}</div><p class="empty">No finished matches yet. Each match you finish is saved here on this phone, with both players' averages and the head to head.</p></section>`;
+  if(!HIST.length)return`<section class="recs"><div class="rh"><h1>Records</h1>${back}</div><p class="empty">${serverRec===null?'Loading records…':'No finished matches yet.'} Each match you finish is saved here, with both players' averages and the head to head.</p></section>`;
   const ps=players();
   if(!recPick||!ps.some(x=>x[0]===recPick[0])||!ps.some(x=>x[0]===recPick[1])){
     const last=HIST[HIST.length-1];recPick=[nk(last.n[0]),nk(last.n[1])];
@@ -375,8 +388,8 @@ function recordsView(){
   <div class="scroll"><table class="pt"><thead><tr><th>Player</th><th>Played</th><th>Won</th><th>Avg</th><th>Best avg</th><th>180s</th><th>100+</th><th>Top out</th></tr></thead><tbody>
   ${ps.map(([k,x])=>`<tr><td>${esc(x.name)}</td><td>${x.p}</td><td>${x.w}</td><td><b>${avg(x.pts,x.vis)}</b></td><td>${x.best?x.best.toFixed(1):'–'}</td><td>${x.t180}</td><td>${x.ton}</td><td>${x.hi||'–'}</td></tr>`).join('')}
   </tbody></table></div>
-  <p class="note">Saved on this phone. Your friend's phone keeps its own copy of the matches you play together.</p>
-  <button type="button" id="wipe" class="wipe">${wipe?'Tap again to delete all records':'Delete all records'}</button></section>`;
+  <p class="note">${serverRec?'Saved on the server, so every phone sees the same records.':serverRec===false?'Saved on this phone. Your friend\u2019s phone keeps its own copy of the matches you play together.':'Checking the server…'}</p>
+  ${serverRec?'':`<button type="button" id="wipe" class="wipe">${wipe?'Tap again to delete all records':'Delete all records'}</button>`}</section>`;
 }
 let drawing=false,again=false;
 function render(){
@@ -422,7 +435,7 @@ app.addEventListener('click',e=>{
     msg='';return render()}
   if(b.dataset.q!==undefined){if(b.dataset.q==='bust'){const l=leg(),p=turn(l);msg=S.setup.names[p]+' bust: score stays on '+rem(l,p)+'.';l.visits.push({p,s:0,b:true});buf='';return save()}return submit(+b.dataset.q)}
   if(b.id==='snd'){sound=!sound;try{localStorage.setItem('darts:sound',sound?'on':'off')}catch(e){}if(!sound&&synth)synth.cancel();else say([['Sound on.']]);return render()}
-  if(b.id==='rec'||b.id==='rec2'){showRec=true;wipe=false;scrollTo(0,0);return render()}
+  if(b.id==='rec'||b.id==='rec2'){showRec=true;wipe=false;scrollTo(0,0);syncRecords();return render()}
   if(b.id==='rb'){showRec=false;return render()}
   if(b.id==='wipe'){if(!wipe){wipe=true;return render()}HIST=[];saveHist();wipe=false;return render()}
   if(b.id==='un')return undo();
@@ -451,6 +464,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('hashchange',fromHash);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;if(!room)render()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&room){if(mode==='poll')poll();else if(!ws||ws.readyState>1)connect()}});
+syncRecords();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 fromHash();
 }
