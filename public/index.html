@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Darts</title><meta name="description" content="Two-player darts scoreboard that syncs live between phones."><meta name="theme-color" content="#0d100e"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Darts"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet"><style>
+:root{color-scheme:dark;--bg:#0d100e;--pan:#161b18;--pan2:#1e2420;--ink:#f4ecd6;--dim:#a8a28d;--red:#e2262f;--grn:#14a352;--line:#2b332e}
+*{box-sizing:border-box;min-width:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,button,.disp{font-family:"Barlow Condensed",Impact,sans-serif}
+main{max-width:980px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+html,body{overscroll-behavior:none}
+button{font-size:20px;font-weight:700;border:0;border-radius:10px;min-height:48px;padding:0 16px;background:var(--pan2);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--grn);outline-offset:2px}
+button:active{transform:scale(.97)}
+.hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-bottom:12px;border-bottom:4px solid var(--red)}
+.hd h1{margin:0;font-size:40px;line-height:1.05;flex:1 1 auto}
+.hd p{margin:0;color:var(--dim);width:100%;order:3;font-size:15px}
+.acts{display:flex;gap:8px}.acts button{font-size:17px;min-height:44px}
+.st{font-size:13px;color:var(--dim)}.st b{color:var(--grn)}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:16px 0}
+.card{background:var(--pan);border:3px solid var(--line);border-radius:16px;padding:14px;position:relative}
+.card.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 10px 30px -10px #e2262f88}
+.card h2{margin:0;font-size:24px;line-height:1.1;overflow-wrap:anywhere;display:flex;gap:8px;align-items:center}
+.card.on h2::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--red);flex:none}
+.big{font-size:clamp(64px,17vw,132px);font-weight:800;line-height:.95;margin:6px 0;letter-spacing:-1px}
+.legs{display:flex;gap:6px;margin:4px 0 8px}.legs i{width:14px;height:14px;border-radius:50%;border:2px solid var(--grn)}.legs i.w{background:var(--grn)}
+.stats{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--dim)}.stats b{color:var(--ink);font-size:16px}
+.co{margin-top:10px;background:#0f2a1a;border:2px solid var(--grn);border-radius:12px;padding:8px 10px}.co small{display:block;font-size:13px;color:var(--dim)}.co div{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.co b{font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:800;background:var(--grn);color:#fff;border-radius:8px;padding:0 10px;min-width:44px;text-align:center}.co.no{border-color:var(--line);background:none}.card.on .co{box-shadow:0 0 0 2px #14a35255}
+.en{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:700px){.en{grid-template-columns:minmax(0,1fr)}}
+.disp{background:#000;border:2px solid var(--line);border-radius:12px;padding:8px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.disp span{color:var(--dim);font-size:18px;font-weight:600}.disp output{font-size:56px;font-weight:800;line-height:1.1}
+.err{color:#ff7a80;min-height:24px;font-size:15px;margin:6px 2px}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kp button{font-size:32px;min-height:64px}
+.kp .ok{background:var(--grn);color:#fff}.kp .bk{color:var(--dim)}
+.qk h3,.log h3{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--dim)}
+.qk div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.qk button{font-size:22px}
+.qk .z{grid-column:span 2;color:var(--dim)}.qk .t{background:var(--red);color:#fff}
+.log{margin-top:20px}
+.log table{width:100%;border-collapse:collapse;font-size:16px}
+.log th{text-align:start;font-weight:600;color:var(--dim);border-bottom:2px solid var(--line);padding:6px 4px;overflow-wrap:anywhere}
+.log td{padding:5px 4px;border-bottom:1px solid var(--line)}.log td s{color:#ff7a80}.log td small{color:var(--dim)}
+.win{background:var(--grn);color:#fff;border-radius:16px;padding:20px;text-align:center}
+.win h2{margin:0;font-size:44px;line-height:1.05;overflow-wrap:anywhere}.win p{margin:6px 0 14px}.win button{background:#fff;color:#0d100e}
+.set{max-width:560px;margin:24px auto;background:var(--pan);border-radius:16px;padding:20px;border-top:6px solid var(--red)}
+.set h2{margin:0 0 4px;font-size:36px;line-height:1.05}.set>p{margin:0 0 16px;color:var(--dim)}
+.set label{display:block;font-weight:600;margin:12px 0 4px}
+.set input[type=text],.set select{width:100%;font:16px Barlow,sans-serif;padding:12px;border-radius:10px;border:2px solid var(--line);background:#000;color:var(--ink);min-height:48px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chk{display:flex!important;gap:10px;align-items:center}.chk input{width:24px;height:24px;accent-color:var(--grn)}
+.go{width:100%;margin-top:20px;background:var(--red);color:#fff;font-size:26px;min-height:56px}
+.note{font-size:13px;color:var(--dim);margin-top:14px}
+.share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0;padding:10px 12px;background:var(--pan);border-radius:12px;font-size:15px;color:var(--dim)}.share b{color:var(--ink);font-family:"Barlow Condensed",sans-serif;font-size:22px;letter-spacing:2px;margin-inline-end:auto}.share button{font-size:17px;min-height:44px}.share .inv{background:var(--grn);color:#fff}
+.home{max-width:480px;margin:6vh auto 0;text-align:center}.home img{width:120px;height:120px;border-radius:28px}.home h1{font-size:52px;line-height:1.05;margin:12px 0 6px}.home>p{color:var(--dim);margin:0 0 24px}
+.join{margin-top:24px;text-align:start}.join label{display:block;font-weight:600;margin-bottom:6px}.join div{display:flex;gap:8px}.join input{flex:1;font:22px "Barlow Condensed",sans-serif;letter-spacing:3px;text-transform:uppercase;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:#000;color:var(--ink);min-height:52px}
+.ins{margin-top:28px;padding:14px;border:2px dashed var(--line);border-radius:12px;color:var(--dim);font-size:15px}.ins button{margin-top:8px;background:var(--red);color:#fff}
+</style></head><body><main id="app"><p>Loading…</p></main><script>
+{
+const app=document.getElementById('app');
+const DEF=()=>({on:false,setup:{names:['Player 1','Player 2'],start:501,dbl:true,first:3,opener:0},legs:[]});
+let S=null,room=null,ws=null,conn='off',peers=0,retry=0,dirty=false,inst=null;
+let buf='',msg='',conf=false;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* checkout finder */
+const DB=[40,32,36,20,16,24,28,38,34,30,26,22,18,12,8,4,14,10,6,2,50];
+const P=[];
+for(let n=20;n>=10;n--)P.push({v:n*3,l:'T'+n});
+P.push({v:25,l:'25'},{v:50,l:'Bull'});
+for(let n=20;n>=1;n--)P.push({v:n,l:String(n)});
+for(let n=9;n>=1;n--)P.push({v:n*3,l:'T'+n});
+for(let n=20;n>=1;n--)P.push({v:n*2,l:'D'+n});
+const dl=v=>v===50?'Bull':'D'+v/2;
+function co2(r){let best=null,bc=1e9;DB.forEach((d,di)=>{const fi=P.findIndex(f=>f.v===r-d);if(fi>=0&&di*2+fi<bc){bc=di*2+fi;best=[P[fi].l,dl(d)]}});return best}
+const CH={};'170:T20 T20 Bull|167:T20 T19 Bull|164:T20 T18 Bull|161:T20 T17 Bull|160:T20 T20 D20|158:T20 T20 D19|157:T20 T19 D20|156:T20 T20 D18|155:T20 T19 D19|154:T20 T18 D20|153:T20 T19 D18|152:T20 T20 D16|151:T20 T17 D20|150:T20 T18 D18|149:T20 T19 D16|148:T20 T16 D20|147:T20 T17 D18|146:T20 T18 D16|145:T20 T15 D20|144:T20 T20 D12|143:T20 T17 D16|142:T20 T14 D20|141:T20 T19 D12|140:T20 T20 D10|139:T20 T13 D20|138:T20 T18 D12|137:T20 T19 D10|136:T20 T20 D8|135:T20 T17 D12|134:T20 T14 D16|133:T20 T19 D8|132:T20 T16 D12|131:T20 T13 D16|130:T20 T18 D8|129:T19 T16 D12|128:T18 T14 D16|127:T20 T17 D8|126:T19 T19 D6|125:25 T20 D20|124:T20 T16 D8|123:T19 T16 D9|122:T18 T20 D4|121:T20 T11 D14|120:T20 20 D20|119:T19 T12 D13|118:T20 18 D20|117:T20 17 D20|116:T20 16 D20|115:T20 15 D20|114:T20 14 D20|113:T20 13 D20|112:T20 12 D20|111:T20 11 D20|110:T20 Bull|109:T20 9 D20|108:T20 16 D16|107:T19 Bull|106:T20 10 D18|105:T20 13 D16|104:T18 Bull|103:T19 6 D20|102:T20 10 D16|101:T17 Bull|100:T20 D20|99:T19 10 D16|98:T20 D19|97:T19 D20|96:T20 D18|95:T19 D19|94:T18 D20|93:T19 D18|92:T20 D16|91:T17 D20|90:T20 D15|89:T19 D16|88:T16 D20|87:T17 D18|86:T18 D16|85:T15 D20|84:T20 D12|83:T17 D16|82:T14 D20|81:T19 D12|80:T20 D10|79:T19 D11|78:T18 D12|77:T19 D10|76:T20 D8|75:T17 D12|74:T14 D16|73:T19 D8|72:T16 D12|71:T13 D16|70:T18 D8|69:T19 D6|68:T20 D4|67:T17 D8|66:T10 D18|65:25 D20|64:T16 D8|63:T13 D12|62:T10 D16|61:T15 D8|60:20 D20|59:19 D20|58:18 D20|57:17 D20|56:16 D20|55:15 D20|54:14 D20|53:13 D20|52:20 D16|51:19 D16|50:10 D20|49:17 D16|48:16 D16|47:15 D16|46:6 D20|45:13 D16|44:12 D16|43:3 D20|42:10 D16|41:9 D16|39:7 D16|37:5 D16|35:3 D16|33:1 D16|31:15 D8|29:13 D8|27:11 D8|25:9 D8|23:7 D8|21:5 D8|19:3 D8|17:1 D8|15:7 D4|13:5 D4|11:3 D4|9:1 D4|7:3 D2|5:1 D2|3:1 D1'.split('|').forEach(e=>{const[k,v]=e.split(':');CH[+k]=v.split(' ')});
+for(let r=2;r<=40;r+=2)CH[r]=['D'+r/2];
+function checkout(r){
+  if(r<2||r>170)return null;
+  if(CH[r])return CH[r];
+  if(DB.includes(r))return[dl(r)];
+  const c=co2(r);if(c)return c;
+  for(const f of P){const x=co2(r-f.v);if(x)return[f.l,...x]}
+  return null;
+}
+const BAD=[163,166,169,172,173,175,176,178,179];
+
+/* game maths */
+const leg=()=>S.legs[S.legs.length-1];
+const turn=l=>(l.starter+l.visits.length)%2;
+const rem=(l,p)=>S.setup.start-l.visits.filter(v=>v.p===p&&!v.b).reduce((a,v)=>a+v.s,0);
+const won=p=>S.legs.filter(l=>l.win===p).length;
+const champ=()=>[0,1].find(p=>won(p)>=S.setup.first);
+function stats(p){let pts=0,n=0,hi=0,last=null;S.legs.forEach(l=>l.visits.forEach(v=>{if(v.p!==p)return;n++;const s=v.b?0:v.s;pts+=s;hi=Math.max(hi,s);last=v}));return{avg:n?(pts/n).toFixed(1):'–',hi,last}}
+
+function submit(s){
+  msg='';
+  if(champ()!==undefined)return;
+  if(!Number.isInteger(s)||s<0||s>180||BAD.includes(s)){msg=s+" isn't possible with three darts.";buf='';return render()}
+  const l=leg(),p=turn(l),r=rem(l,p),nr=r-s;
+  let b=nr<0||(S.setup.dbl&&nr===1);
+  if(nr===0&&S.setup.dbl&&!checkout(s)){msg="You can't check out "+s+" on a double.";buf='';return render()}
+  l.visits.push({p,s,b});
+  if(b)msg=S.setup.names[p]+' bust: score stays on '+r+'.';
+  if(nr===0&&!b){
+    l.win=p;
+    if(won(p)<S.setup.first)S.legs.push({starter:(S.setup.opener+S.legs.length)%2,visits:[]});
+  }
+  buf='';save();
+}
+function undo(){
+  msg='';let l=leg();if(!l)return;
+  if(!l.visits.length&&S.legs.length>1){S.legs.pop();l=leg()}
+  if(!l.visits.length)return;
+  l.visits.pop();delete l.win;save();
+}
+
+/* sync */
+const ROOM_RE=/^[A-Z0-9]{4,8}$/;
+const key=()=>'darts:'+room;
+function local(){try{return JSON.parse(localStorage.getItem(key()))}catch(e){return null}}
+function keep(){try{localStorage.setItem(key(),JSON.stringify(S))}catch(e){}}
+function send(m){if(ws&&ws.readyState===1){ws.send(JSON.stringify(m));return true}return false}
+function save(){keep();if(!send({t:'set',s:S}))dirty=true;render()}
+function connect(){
+  if(ws){ws.onclose=null;ws.close()}
+  conn='connecting';
+  const w=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
+  w.onopen=()=>{retry=0;conn='live';send({t:'join',room});render()};
+  w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+    if(m.n)peers=m.n;
+    if(m.t==='state'){
+      if(m.s&&!dirty){S=m.s;keep()}
+      else{S=S||local()||DEF();dirty=false;send({t:'set',s:S})}
+    }
+    render()};
+  w.onclose=()=>{if(ws!==w)return;conn='off';render();setTimeout(()=>{if(room&&ws===w)connect()},Math.min(1000*2**retry++,10000))};
+}
+function openRoom(code){room=code;S=local();peers=0;buf='';msg='';dirty=false;connect();render()}
+function leaveRoom(){room=null;S=null;if(ws){const w=ws;ws=null;w.onclose=null;w.close()}render()}
+function newCode(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let r='';crypto.getRandomValues(new Uint8Array(4)).forEach(x=>r+=c[x%c.length]);return r}
+function fromHash(){const h=location.hash.slice(1).toUpperCase();if(ROOM_RE.test(h)){if(h!==room)openRoom(h)}else if(room)leaveRoom();else render()}
+
+/* views */
+function setupView(){
+  const s=S.setup;
+  return`<form class="set" id="sf">${shareBar()}<h2 style="margin-top:16px">New match</h2><p>Set up the match. Tap Invite friend to send them the link. You both see every score live.</p><div class="err" role="status">${esc(msg)}</div>
+  <div class="row"><div><label for="n0">Player 1</label><input type="text" id="n0" maxlength="20" value="${esc(s.names[0])}"></div>
+  <div><label for="n1">Player 2</label><input type="text" id="n1" maxlength="20" value="${esc(s.names[1])}"></div></div>
+  <div class="row"><div><label for="gs">Game</label><select id="gs">${[301,501,701].map(v=>`<option ${v===s.start?'selected':''}>${v}</option>`).join('')}</select></div>
+  <div><label for="fl">First to</label><select id="fl">${[1,2,3,4,5,6,7].map(v=>`<option value="${v}" ${v===s.first?'selected':''}>${v} leg${v>1?'s':''}</option>`).join('')}</select></div></div>
+  <label for="op">Throws first</label><select id="op"><option value="0" ${s.opener===0?'selected':''}>Player 1</option><option value="1" ${s.opener===1?'selected':''}>Player 2</option></select>
+  <label class="chk"><input type="checkbox" id="db" ${s.dbl?'checked':''}> Double out</label>
+  <button class="go" type="submit">Game on</button>
+  <p class="note">${statusText()}</p></form>`;
+}
+function statusText(){
+  if(conn!=='live')return'Connecting…';
+  return peers>1?'<b>Live</b> · '+peers+' connected':'<b>Live</b> · waiting for your friend to join';
+}
+function shareBar(){return`<div class="share">Game <b>${room}</b><button type="button" class="inv" id="sh">Invite friend</button><button type="button" id="lv">Leave</button></div>`}
+function homeView(){
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const ins=standalone?'':inst?'<div class="ins">Put Darts on your home screen so it opens like an app.<br><button id="ins">Install app</button></div>':ios?'<div class="ins">To install on iPhone: tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.</div>':'<div class="ins">To install: open your browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</div>';
+  return`<section class="home"><img src="/icon-192.png" alt=""><h1>Darts</h1><p>Score a match with a friend anywhere. Start a game, send them the link, and you both see every score live.</p>
+  <button class="go" id="ng">Start a new game</button>
+  <form class="join" id="jf"><label for="jc">Got a game code?</label><div><input id="jc" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7QP"><button type="submit">Join</button></div></form>
+  <div class="err" role="status">${esc(msg)}</div>${ins}</section>`;
+}
+function card(p){
+  const l=leg(),r=rem(l,p),on=champ()===undefined&&turn(l)===p,st=stats(p);
+  const c=S.setup.dbl&&r<=170?checkout(r):null;
+  return`<div class="card ${on?'on':''}"><h2>${esc(S.setup.names[p])}</h2>
+  <div class="big">${r}</div>
+  <div class="legs" aria-label="${won(p)} legs won">${Array.from({length:S.setup.first},(_,i)=>`<i class="${i<won(p)?'w':''}"></i>`).join('')}</div>
+  <div class="stats"><span>Avg <b>${st.avg}</b></span><span>Last <b>${st.last?(st.last.b?'Bust':st.last.s):'–'}</b></span><span>Best <b>${st.hi||'–'}</b></span></div>
+  ${c?`<div class="co"><small>Checkout · ${c.length} dart${c.length>1?'s':''}</small><div>${c.map(d=>`<b>${d}</b>`).join('')}</div></div>`:(S.setup.dbl&&r>1&&r<=170?'<div class="co no"><small>No checkout from '+r+'. Set up a finish.</small></div>':'')}</div>`;
+}
+function logView(){
+  const l=leg(),rows=[],r=[S.setup.start,S.setup.start];
+  const byP=[[],[]];l.visits.forEach(v=>{if(!v.b)r[v.p]-=v.s;byP[v.p].push({...v,left:r[v.p]})});
+  const n=Math.max(byP[0].length,byP[1].length);
+  for(let i=n-1;i>=0;i--)rows.push(`<tr><td>${i+1}</td>${[0,1].map(p=>{const v=byP[p][i];return`<td>${v?(v.b?`<s>${v.s}</s> <small>bust</small>`:`${v.s} <small>→ ${v.left}</small>`):''}</td>`}).join('')}</tr>`);
+  return`<section class="log"><h3>Leg ${S.legs.length} · ${esc(S.setup.names[l.starter])} threw first</h3><table><thead><tr><th>#</th><th>${esc(S.setup.names[0])}</th><th>${esc(S.setup.names[1])}</th></tr></thead><tbody>${rows.join('')||'<tr><td colspan="3"><small>No darts thrown yet this leg.</small></td></tr>'}</tbody></table></section>`;
+}
+function gameView(){
+  const s=S.setup,w=champ(),l=leg();
+  const hd=`<header class="hd"><h1>Darts</h1><div class="acts"><button id="un">Undo</button><button id="nm">${conf?'Tap to confirm':'New match'}</button></div>
+  <p>${s.start} · ${s.dbl?'double out':'straight out'} · first to ${s.first} · <span class="st">${statusText()}</span></p></header>${shareBar()}`;
+  const pl=`<section class="pl">${card(0)}${card(1)}</section>`;
+  let en;
+  if(w!==undefined){
+    en=`<div class="win"><h2>${esc(s.names[w])} wins</h2><p>${won(w)}–${won(1-w)} in legs · avg ${stats(w).avg}</p><button id="nm2">Play again</button></div>`;
+  }else{
+    const p=turn(l);
+    en=`<section class="en"><div><div class="disp"><span>${esc(s.names[p])} to throw</span><output id="out">${buf||'0'}</output></div><div class="err" role="status">${esc(msg)}</div>
+    <div class="kp">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button class="bk" data-k="b" aria-label="Delete">⌫</button><button data-k="0">0</button><button class="ok" data-k="e">Enter</button></div></div>
+    <div class="qk"><h3>Quick scores</h3><div>${[26,41,45,60,81,85,95,100,121,125,140].map(v=>`<button data-q="${v}">${v}</button>`).join('')}<button class="t" data-q="180">180</button><button class="z" data-q="0">No score</button><button class="z" data-q="bust">Bust</button></div></div></section>`;
+  }
+  return hd+pl+en+logView();
+}
+function render(){
+  const f=document.activeElement&&document.activeElement.id;
+  app.innerHTML=!room?homeView():!S?'<p>Connecting to game '+room+'…</p>':S.on?gameView():setupView();
+  if(f&&document.getElementById(f)&&f!=='sf')document.getElementById(f).focus();
+}
+
+/* events */
+app.addEventListener('submit',e=>{
+  e.preventDefault();
+  const g=id=>document.getElementById(id);
+  if(e.target.id==='jf'){const c=g('jc').value.trim().toUpperCase();if(ROOM_RE.test(c)){msg='';location.hash=c}else{msg='Game codes are 4 letters or numbers.';render()}return}
+  S.setup={names:[g('n0').value.trim()||'Player 1',g('n1').value.trim()||'Player 2'],start:+g('gs').value,dbl:g('db').checked,first:+g('fl').value,opener:+g('op').value};
+  S.on=true;S.legs=[{starter:S.setup.opener,visits:[]}];msg='';buf='';save();
+});
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||(b.type==='submit'&&b.form))return;
+  if(b.id==='ng'){location.hash=newCode();return}
+  if(b.id==='lv'){location.hash='';return}
+  if(b.id==='ins'&&inst){inst.prompt();inst.userChoice.finally(()=>{inst=null;render()});return}
+  if(b.id==='sh'){const url=location.origin+'/#'+room;
+    if(navigator.share){navigator.share({title:'Darts',text:'Join my darts game (code '+room+')',url}).catch(()=>{})}
+    else{navigator.clipboard.writeText(url).then(()=>{msg='Invite link copied. Send it to your friend.';render()},()=>{msg='Send your friend this link: '+url;render()})}
+    return}
+  if(b.id!=='nm'&&conf){conf=false}
+  if(b.dataset.k!==undefined){const k=b.dataset.k;
+    if(k==='b')buf=buf.slice(0,-1);else if(k==='e'){if(buf!=='')return submit(+buf)}else if(buf.length<3)buf=(buf+k).replace(/^0+(?=\d)/,'');
+    msg='';return render()}
+  if(b.dataset.q!==undefined){if(b.dataset.q==='bust'){const l=leg(),p=turn(l);msg=S.setup.names[p]+' bust: score stays on '+rem(l,p)+'.';l.visits.push({p,s:0,b:true});buf='';return save()}return submit(+b.dataset.q)}
+  if(b.id==='un')return undo();
+  if(b.id==='nm'){if(!conf){conf=true;return render()}conf=false;S.on=false;S.legs=[];msg='';return save()}
+  if(b.id==='nm2'){S.on=false;S.legs=[];msg='';return save()}
+});
+document.addEventListener('keydown',e=>{
+  if(!S||!S.on||champ()!==undefined||e.target.matches('input,select,textarea'))return;
+  if(/^\d$/.test(e.key)&&buf.length<3){buf=(buf+e.key).replace(/^0+(?=\d)/,'');msg='';render()}
+  else if(e.key==='Backspace'){buf=buf.slice(0,-1);render()}
+  else if(e.key==='Enter'&&buf!==''){e.preventDefault();submit(+buf)}
+});
+addEventListener('hashchange',fromHash);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;if(!room)render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&room&&(!ws||ws.readyState>1))connect()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+fromHash();
+}
+</script></body></html>
