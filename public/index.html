@@ -64,6 +64,7 @@ button:active{transform:scale(.97)}
 .ml{list-style:none;margin:0;padding:0}.ml li{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.ml li span{color:var(--dim)}.ml b{color:var(--pc)}
 .pt{width:100%;border-collapse:collapse;font-size:15px;white-space:nowrap}.pt th{text-align:start;color:var(--dim);font-weight:600;padding:8px;border-bottom:2px solid var(--line)}.pt td{padding:8px;border-bottom:1px solid var(--line)}.pt td:first-child{font-weight:700}
 .empty{color:var(--dim);background:var(--pan);padding:16px;border-radius:12px}.wipe{margin-top:20px;color:#ff7a80;background:none;border:2px solid #ff7a8055}
+.pick{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.pick button{flex:1 1 0;min-width:0;min-height:44px;font-size:17px;padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:2px solid var(--pc);background:none;color:var(--pc)}.pick button.sel{background:var(--pc);color:#fff}
 .chk{display:flex!important;gap:10px;align-items:center}.chk input{width:24px;height:24px;accent-color:var(--grn)}
 .go{width:100%;margin-top:20px;background:var(--red);color:#fff;font-size:26px;min-height:56px}
 .note{font-size:13px;color:var(--dim);margin-top:14px}
@@ -203,11 +204,13 @@ function newCode(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let r='';crypto.ge
 function fromHash(){const h=location.hash.slice(1).toUpperCase();if(ROOM_RE.test(h)){if(h!==room)openRoom(h)}else if(room)leaveRoom();else render()}
 
 /* views */
+const PLAYERS=['Charlie','Finno'];
+function picks(p){return`<div class="pick">${PLAYERS.map(n=>`<button type="button" data-pk="${p}" data-nm="${esc(n)}" class="${nk(S.setup.names[p])===nk(n)?'sel':''}" aria-pressed="${nk(S.setup.names[p])===nk(n)}">${esc(n)}</button>`).join('')}</div>`}
 function setupView(){
   const s=S.setup;
   return`<form class="set" id="sf">${shareBar()}<h2 style="margin-top:16px">New match</h2><p>Tap Invite friend to send them the link. Each of you can type your own name here, and you both see every change live.</p><div class="err" role="status">${esc(msg)}</div>
-  <div class="row"><div class="p0"><label for="n0">Player 1</label><input type="text" id="n0" maxlength="20" value="${esc(s.names[0])}"></div>
-  <div class="p1"><label for="n1">Player 2</label><input type="text" id="n1" maxlength="20" value="${esc(s.names[1])}"></div></div>
+  <div class="row"><div class="p0"><label for="n0">Player 1</label><input type="text" id="n0" maxlength="20" value="${esc(s.names[0])}">${picks(0)}</div>
+  <div class="p1"><label for="n1">Player 2</label><input type="text" id="n1" maxlength="20" value="${esc(s.names[1])}">${picks(1)}</div></div>
   <div class="row"><div><label for="gs">Game</label><select id="gs">${[301,501,701].map(v=>`<option ${v===s.start?'selected':''}>${v}</option>`).join('')}</select></div>
   <div><label for="fl">First to</label><select id="fl">${[1,2,3,4,5,6,7].map(v=>`<option value="${v}" ${v===s.first?'selected':''}>${v} ${s.sets?'set':'leg'}${v>1?'s':''}</option>`).join('')}</select></div></div>
   <div class="row"><div><label for="fm">Format</label><select id="fm"><option value="0" ${s.sets?'':'selected'}>Legs</option><option value="1" ${s.sets?'selected':''}>Sets</option></select></div>
@@ -421,6 +424,9 @@ app.addEventListener('submit',e=>{
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||(b.type==='submit'&&b.form))return;
   if(b.id==='ng'){location.hash=newCode();return}
+  if(b.dataset.pk!==undefined){const p=+b.dataset.pk,n=b.dataset.nm,st=S.setup;
+    if(nk(st.names[1-p])===nk(n)&&nk(st.names[p])!==nk(n)){const o=st.names[p];st.names[1-p]=o;sendOp({f:'name',p:1-p,v:o})}  // already taken: swap
+    st.names[p]=n;return sendOp({f:'name',p,v:n})}
   if(b.id==='cf'){const w=crypto.getRandomValues(new Uint8Array(1))[0]&1;S.setup.opener=w;S.flip={w,t:Date.now()};return sendOp({f:'opener',v:w,flip:true,t:S.flip.t})}
   if(b.dataset.rn!==undefined){renaming=+b.dataset.rn;render();const i=document.getElementById('rn');if(i){i.focus();i.select()}return}
   if(b.id==='lv'){location.hash='';return}
