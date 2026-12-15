@@ -48,6 +48,13 @@ button:active{transform:scale(.97)}
 .chk{display:flex!important;gap:10px;align-items:center}.chk input{width:24px;height:24px;accent-color:var(--grn)}
 .go{width:100%;margin-top:20px;background:var(--red);color:#fff;font-size:26px;min-height:56px}
 .note{font-size:13px;color:var(--dim);margin-top:14px}
+.fl{display:flex;gap:8px;align-items:stretch}.fl select{flex:1}.fl button{background:var(--pan2);border:2px solid var(--line);white-space:nowrap}
+.coin{display:flex;align-items:center;gap:14px;margin-top:12px;padding:12px;border-radius:12px;background:#000;border:2px solid var(--grn)}
+.coin i{width:56px;height:56px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#ffe9a3,#d4a017 60%,#8a6508);box-shadow:inset 0 0 0 4px #b8860b;animation:spin 1s ease-out}
+.coin b{font-family:"Barlow Condensed",sans-serif;font-size:26px;line-height:1.1;overflow-wrap:anywhere}.coin small{display:block;color:var(--dim)}
+@keyframes spin{0%{transform:rotateY(0) scale(.6)}100%{transform:rotateY(1800deg) scale(1)}}
+.nm{all:unset;cursor:pointer;display:flex;gap:8px;align-items:center;font:inherit;min-height:32px;border-radius:6px}.nm:focus-visible{outline:3px solid var(--grn)}.nm small{font:600 13px Barlow,sans-serif;color:var(--dim)}
+.card h2 input{font:700 22px "Barlow Condensed",sans-serif;width:100%;padding:4px 8px;border-radius:8px;border:2px solid var(--grn);background:#000;color:var(--ink)}
 .share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0;padding:10px 12px;background:var(--pan);border-radius:12px;font-size:15px;color:var(--dim)}.share b{color:var(--ink);font-family:"Barlow Condensed",sans-serif;font-size:22px;letter-spacing:2px;margin-inline-end:auto}.share button{font-size:17px;min-height:44px}.share .inv{background:var(--grn);color:#fff}
 .home{max-width:480px;margin:6vh auto 0;text-align:center}.home img{width:120px;height:120px;border-radius:28px}.home h1{font-size:52px;line-height:1.05;margin:12px 0 6px}.home>p{color:var(--dim);margin:0 0 24px}
 .join{margin-top:24px;text-align:start}.join label{display:block;font-weight:600;margin-bottom:6px}.join div{display:flex;gap:8px}.join input{flex:1;font:22px "Barlow Condensed",sans-serif;letter-spacing:3px;text-transform:uppercase;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:#000;color:var(--ink);min-height:52px}
@@ -141,12 +148,13 @@ function fromHash(){const h=location.hash.slice(1).toUpperCase();if(ROOM_RE.test
 /* views */
 function setupView(){
   const s=S.setup;
-  return`<form class="set" id="sf">${shareBar()}<h2 style="margin-top:16px">New match</h2><p>Set up the match. Tap Invite friend to send them the link. You both see every score live.</p><div class="err" role="status">${esc(msg)}</div>
+  return`<form class="set" id="sf">${shareBar()}<h2 style="margin-top:16px">New match</h2><p>Tap Invite friend to send them the link. Each of you can type your own name here, and you both see every change live.</p><div class="err" role="status">${esc(msg)}</div>
   <div class="row"><div><label for="n0">Player 1</label><input type="text" id="n0" maxlength="20" value="${esc(s.names[0])}"></div>
   <div><label for="n1">Player 2</label><input type="text" id="n1" maxlength="20" value="${esc(s.names[1])}"></div></div>
   <div class="row"><div><label for="gs">Game</label><select id="gs">${[301,501,701].map(v=>`<option ${v===s.start?'selected':''}>${v}</option>`).join('')}</select></div>
   <div><label for="fl">First to</label><select id="fl">${[1,2,3,4,5,6,7].map(v=>`<option value="${v}" ${v===s.first?'selected':''}>${v} leg${v>1?'s':''}</option>`).join('')}</select></div></div>
-  <label for="op">Throws first</label><select id="op"><option value="0" ${s.opener===0?'selected':''}>Player 1</option><option value="1" ${s.opener===1?'selected':''}>Player 2</option></select>
+  <label for="op">Throws first</label><div class="fl"><select id="op"><option value="0" ${s.opener===0?'selected':''}>${esc(s.names[0])}</option><option value="1" ${s.opener===1?'selected':''}>${esc(s.names[1])}</option></select><button type="button" id="cf">Flip a coin</button></div>
+  ${S.flip?`<div class="coin" aria-live="polite"><i></i><div><small>Coin flip</small><b>${esc(s.names[S.flip.w])} throws first</b></div></div>`:''}
   <label class="chk"><input type="checkbox" id="db" ${s.dbl?'checked':''}> Double out</label>
   <button class="go" type="submit">Game on</button>
   <p class="note">${statusText()}</p></form>`;
@@ -168,7 +176,7 @@ function homeView(){
 function card(p){
   const l=leg(),r=rem(l,p),on=champ()===undefined&&turn(l)===p,st=stats(p);
   const c=S.setup.dbl&&r<=170?checkout(r):null;
-  return`<div class="card ${on?'on':''}"><h2>${esc(S.setup.names[p])}</h2>
+  return`<div class="card ${on?'on':''}"><h2>${renaming===p?`<input id="rn" maxlength="20" value="${esc(S.setup.names[p])}" aria-label="Name" data-p="${p}">`:`<button type="button" class="nm" data-rn="${p}">${esc(S.setup.names[p])} <small>edit</small></button>`}</h2>
   <div class="big">${r}</div>
   <div class="legs" aria-label="${won(p)} legs won">${Array.from({length:S.setup.first},(_,i)=>`<i class="${i<won(p)?'w':''}"></i>`).join('')}</div>
   <div class="stats"><span>Avg <b>${st.avg}</b></span><span>Last <b>${st.last?(st.last.b?'Bust':st.last.s):'–'}</b></span><span>Best <b>${st.hi||'–'}</b></span></div>
@@ -198,22 +206,28 @@ function gameView(){
   return hd+pl+en+logView();
 }
 function render(){
-  const f=document.activeElement&&document.activeElement.id;
+  const a=document.activeElement,f=a&&a.id,typing=a&&a.tagName==='INPUT'&&a.type==='text'?{v:a.value,s:a.selectionStart,e:a.selectionEnd}:null;
   app.innerHTML=!room?homeView():!S?'<p>Connecting to game '+room+'…</p>':S.on?gameView():setupView();
-  if(f&&document.getElementById(f)&&f!=='sf')document.getElementById(f).focus();
+  const n=f&&f!=='sf'&&document.getElementById(f);
+  if(n){n.focus();if(typing&&n.tagName==='INPUT'){n.value=typing.v;try{n.setSelectionRange(typing.s,typing.e)}catch(x){}}}
 }
-
+function readSetup(){const g=id=>document.getElementById(id);if(!g('n0'))return;
+  S.setup={names:[g('n0').value.trim().slice(0,20)||'Player 1',g('n1').value.trim().slice(0,20)||'Player 2'],start:+g('gs').value,dbl:g('db').checked,first:+g('fl').value,opener:+g('op').value}}
+let renaming=-1;
+function rename(p,v){v=v.trim().slice(0,20);renaming=-1;if(v&&v!==S.setup.names[p]){S.setup.names[p]=v;save()}else render()}
 /* events */
 app.addEventListener('submit',e=>{
   e.preventDefault();
   const g=id=>document.getElementById(id);
   if(e.target.id==='jf'){const c=g('jc').value.trim().toUpperCase();if(ROOM_RE.test(c)){msg='';location.hash=c}else{msg='Game codes are 4 letters or numbers.';render()}return}
-  S.setup={names:[g('n0').value.trim()||'Player 1',g('n1').value.trim()||'Player 2'],start:+g('gs').value,dbl:g('db').checked,first:+g('fl').value,opener:+g('op').value};
+  readSetup();delete S.flip;
   S.on=true;S.legs=[{starter:S.setup.opener,visits:[]}];msg='';buf='';save();
 });
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||(b.type==='submit'&&b.form))return;
   if(b.id==='ng'){location.hash=newCode();return}
+  if(b.id==='cf'){readSetup();const w=crypto.getRandomValues(new Uint8Array(1))[0]&1;S.setup.opener=w;S.flip={w,t:Date.now()};return save()}
+  if(b.dataset.rn!==undefined){renaming=+b.dataset.rn;render();const i=document.getElementById('rn');if(i){i.focus();i.select()}return}
   if(b.id==='lv'){location.hash='';return}
   if(b.id==='ins'&&inst){inst.prompt();inst.userChoice.finally(()=>{inst=null;render()});return}
   if(b.id==='sh'){const url=location.origin+'/#'+room;
@@ -229,7 +243,10 @@ app.addEventListener('click',e=>{
   if(b.id==='nm'){if(!conf){conf=true;return render()}conf=false;S.on=false;S.legs=[];msg='';return save()}
   if(b.id==='nm2'){S.on=false;S.legs=[];msg='';return save()}
 });
+app.addEventListener('focusout',e=>{if(e.target.id==='rn')rename(+e.target.dataset.p,e.target.value)});
+app.addEventListener('change',e=>{if(e.target.closest('#sf')&&e.target.id!=='rn'){readSetup();save()}});
 document.addEventListener('keydown',e=>{
+  if(e.target.id==='rn'){if(e.key==='Enter'){e.preventDefault();e.target.blur()}else if(e.key==='Escape'){renaming=-1;render()}return}
   if(!S||!S.on||champ()!==undefined||e.target.matches('input,select,textarea'))return;
   if(/^\d$/.test(e.key)&&buf.length<3){buf=(buf+e.key).replace(/^0+(?=\d)/,'');msg='';render()}
   else if(e.key==='Backspace'){buf=buf.slice(0,-1);render()}
