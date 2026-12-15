@@ -58,7 +58,7 @@ function applyOp(r, op) {
   if (op.f === 'name' && (op.p === 0 || op.p === 1) && typeof op.v === 'string') st.names[op.p] = op.v.trim().slice(0, 20) || ('Player ' + (op.p + 1));
   else if (op.f === 'start' && [301, 501, 701].includes(op.v)) st.start = op.v;
   else if (op.f === 'first' && Number.isInteger(op.v) && op.v >= 1 && op.v <= 7) st.first = op.v;
-  else if (op.f === 'opener' && (op.v === 0 || op.v === 1)) { st.opener = op.v; if (op.flip) s.flip = { w: op.v, t: Date.now() }; else delete s.flip; }
+  else if (op.f === 'opener' && (op.v === 0 || op.v === 1)) { st.opener = op.v; if (op.flip) s.flip = { w: op.v, t: Number.isFinite(op.t) ? op.t : Date.now() }; else delete s.flip; }
   else if (op.f === 'dbl' && typeof op.v === 'boolean') st.dbl = op.v;
   else return false;
   return true;

@@ -200,12 +200,12 @@ function homeView(){
 }
 function card(p){
   const l=leg(),r=rem(l,p),on=champ()===undefined&&turn(l)===p,st=stats(p);
-  const c=S.setup.dbl&&r<=170?checkout(r):null;
+  const over=champ()!==undefined,c=!over&&S.setup.dbl&&r<=170?checkout(r):null;
   return`<div class="card ${on?'on':''}"><h2>${renaming===p?`<input id="rn" maxlength="20" value="${esc(S.setup.names[p])}" aria-label="Name" data-p="${p}">`:`<button type="button" class="nm" data-rn="${p}">${esc(S.setup.names[p])} <small>edit</small></button>`}</h2>
   <div class="big">${r}</div>
-  <div class="legs" aria-label="${won(p)} legs won">${Array.from({length:S.setup.first},(_,i)=>`<i class="${i<won(p)?'w':''}"></i>`).join('')}</div>
+  <div class="legs" aria-label="${won(p)} leg${won(p)===1?'':'s'} won">${Array.from({length:S.setup.first},(_,i)=>`<i class="${i<won(p)?'w':''}"></i>`).join('')}</div>
   <div class="stats"><span>Avg <b>${st.avg}</b></span><span>Last <b>${st.last?(st.last.b?'Bust':st.last.s):'–'}</b></span><span>Best <b>${st.hi||'–'}</b></span></div>
-  ${c?`<div class="co"><small>Checkout · ${c.length} dart${c.length>1?'s':''}</small><div>${c.map(d=>`<b>${d}</b>`).join('')}</div></div>`:(S.setup.dbl&&r>1&&r<=170?'<div class="co no"><small>No checkout from '+r+'. Set up a finish.</small></div>':'')}</div>`;
+  ${c?`<div class="co"><small>Checkout · ${c.length} dart${c.length>1?'s':''}</small><div>${c.map(d=>`<b>${d}</b>`).join('')}</div></div>`:(!over&&S.setup.dbl&&r>1&&r<=170?'<div class="co no"><small>No checkout from '+r+'. Set up a finish.</small></div>':'')}</div>`;
 }
 function logView(){
   const l=leg(),rows=[],r=[S.setup.start,S.setup.start];
@@ -258,7 +258,7 @@ app.addEventListener('submit',e=>{
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||(b.type==='submit'&&b.form))return;
   if(b.id==='ng'){location.hash=newCode();return}
-  if(b.id==='cf'){const w=crypto.getRandomValues(new Uint8Array(1))[0]&1;S.setup.opener=w;S.flip={w,t:Date.now()};return sendOp({f:'opener',v:w,flip:true})}
+  if(b.id==='cf'){const w=crypto.getRandomValues(new Uint8Array(1))[0]&1;S.setup.opener=w;S.flip={w,t:Date.now()};return sendOp({f:'opener',v:w,flip:true,t:S.flip.t})}
   if(b.dataset.rn!==undefined){renaming=+b.dataset.rn;render();const i=document.getElementById('rn');if(i){i.focus();i.select()}return}
   if(b.id==='lv'){location.hash='';return}
   if(b.id==='ins'&&inst){inst.prompt();inst.userChoice.finally(()=>{inst=null;render()});return}
