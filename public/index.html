@@ -63,7 +63,8 @@ button:active{transform:scale(.97)}
 {
 const app=document.getElementById('app');
 const DEF=()=>({on:false,setup:{names:['Player 1','Player 2'],start:501,dbl:true,first:3,opener:0},legs:[]});
-let S=null,room=null,ws=null,conn='off',peers=0,retry=0,dirty=false,inst=null;
+let S=null,room=null,ws=null,conn='off',peers=0,retry=0,dirty=false,inst=null,mode='ws',pollT=0,lastV=-1,fails=0;
+const CID=Math.random().toString(36).slice(2,12);
 let buf='',msg='',conf=false;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -124,13 +125,30 @@ const ROOM_RE=/^[A-Z0-9]{4,8}$/;
 const key=()=>'darts:'+room;
 function local(){try{return JSON.parse(localStorage.getItem(key()))}catch(e){return null}}
 function keep(){try{localStorage.setItem(key(),JSON.stringify(S))}catch(e){}}
-function send(m){if(ws&&ws.readyState===1){ws.send(JSON.stringify(m));return true}return false}
+function send(m){
+  if(mode==='poll'){if(m.t==='set')post();return true}
+  if(ws&&ws.readyState===1){ws.send(JSON.stringify(m));return true}return false}
 function save(){keep();if(!send({t:'set',s:S}))dirty=true;render()}
+function api(){return'/api/r/'+room+'?id='+CID}
+function post(){const r=room;fetch(api(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({s:S})}).then(x=>x.json()).then(d=>{if(r!==room)return;lastV=d.v;peers=d.n;dirty=false}).catch(()=>{dirty=true})}
+function poll(){
+  clearTimeout(pollT);if(mode!=='poll'||!room)return;const r=room;
+  fetch(api(),{cache:'no-store'}).then(x=>x.json()).then(d=>{
+    if(r!==room)return;conn='live';peers=d.n;
+    if(dirty||!d.s){S=S||local()||DEF();dirty=false;post()}
+    else if(d.v!==lastV){lastV=d.v;S=d.s;keep()}
+    render();
+  }).catch(()=>{conn='off';render()}).finally(()=>{if(r===room)pollT=setTimeout(poll,document.hidden?5000:1200)});
+}
+function startPoll(){if(mode==='poll')return;mode='poll';if(ws){const w=ws;ws=null;w.onclose=null;try{w.close()}catch(x){}}poll()}
 function connect(){
+  if(mode==='poll')return poll();
   if(ws){ws.onclose=null;ws.close()}
   conn='connecting';
+  let opened=false;
   const w=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
-  w.onopen=()=>{retry=0;conn='live';send({t:'join',room});render()};
+  const guard=setTimeout(()=>{if(!opened&&ws===w)startPoll()},5000);
+  w.onopen=()=>{opened=true;clearTimeout(guard);retry=0;fails=0;conn='live';send({t:'join',room});render()};
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
     if(m.n)peers=m.n;
     if(m.t==='state'){
@@ -138,10 +156,12 @@ function connect(){
       else{S=S||local()||DEF();dirty=false;send({t:'set',s:S})}
     }
     render()};
-  w.onclose=()=>{if(ws!==w)return;conn='off';render();setTimeout(()=>{if(room&&ws===w)connect()},Math.min(1000*2**retry++,10000))};
+  w.onclose=()=>{clearTimeout(guard);if(ws!==w)return;conn='off';render();
+    if(!opened&&++fails>=2)return startPoll();
+    setTimeout(()=>{if(room&&ws===w)connect()},Math.min(1000*2**retry++,10000))};
 }
-function openRoom(code){room=code;S=local();peers=0;buf='';msg='';dirty=false;connect();render()}
-function leaveRoom(){room=null;S=null;if(ws){const w=ws;ws=null;w.onclose=null;w.close()}render()}
+function openRoom(code){room=code;S=local();peers=0;buf='';msg='';dirty=false;lastV=-1;connect();render()}
+function leaveRoom(){room=null;S=null;clearTimeout(pollT);if(ws){const w=ws;ws=null;w.onclose=null;w.close()}render()}
 function newCode(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let r='';crypto.getRandomValues(new Uint8Array(4)).forEach(x=>r+=c[x%c.length]);return r}
 function fromHash(){const h=location.hash.slice(1).toUpperCase();if(ROOM_RE.test(h)){if(h!==room)openRoom(h)}else if(room)leaveRoom();else render()}
 
@@ -254,7 +274,7 @@ document.addEventListener('keydown',e=>{
 });
 addEventListener('hashchange',fromHash);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;if(!room)render()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&room&&(!ws||ws.readyState>1))connect()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&room){if(mode==='poll')poll();else if(!ws||ws.readyState>1)connect()}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 fromHash();
 }
