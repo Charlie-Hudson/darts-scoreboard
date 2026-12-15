@@ -134,11 +134,11 @@ function post(){const r=room;fetch(api(),{method:'POST',headers:{'Content-Type':
 function poll(){
   clearTimeout(pollT);if(mode!=='poll'||!room)return;const r=room;
   fetch(api(),{cache:'no-store'}).then(x=>x.json()).then(d=>{
-    if(r!==room)return;conn='live';peers=d.n;
-    if(dirty||!d.s){S=S||local()||DEF();dirty=false;post()}
-    else if(d.v!==lastV){lastV=d.v;S=d.s;keep()}
-    render();
-  }).catch(()=>{conn='off';render()}).finally(()=>{if(r===room)pollT=setTimeout(poll,document.hidden?5000:1200)});
+    if(r!==room)return;let ch=conn!=='live'||peers!==d.n;conn='live';peers=d.n;
+    if(dirty||!d.s){S=S||local()||DEF();dirty=false;post();ch=true}
+    else if(d.v!==lastV){lastV=d.v;S=d.s;keep();ch=true}
+    if(ch)render();
+  }).catch(()=>{if(conn!=='off'){conn='off';render()}}).finally(()=>{if(r===room)pollT=setTimeout(poll,document.hidden?5000:1200)});
 }
 function startPoll(){if(mode==='poll')return;mode='poll';if(ws){const w=ws;ws=null;w.onclose=null;try{w.close()}catch(x){}}poll()}
 function connect(){
