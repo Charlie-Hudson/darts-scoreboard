@@ -60,6 +60,7 @@ function applyOp(r, op) {
   else if (op.f === 'first' && Number.isInteger(op.v) && op.v >= 1 && op.v <= 7) st.first = op.v;
   else if (op.f === 'opener' && (op.v === 0 || op.v === 1)) { st.opener = op.v; if (op.flip) s.flip = { w: op.v, t: Number.isFinite(op.t) ? op.t : Date.now() }; else delete s.flip; }
   else if (op.f === 'dbl' && typeof op.v === 'boolean') st.dbl = op.v;
+  else if (op.f === 'sets' && Number.isInteger(op.v) && op.v >= 0 && op.v <= 5) st.sets = op.v;
   else return false;
   return true;
 }

@@ -1,5 +1,5 @@
 // Network first so updates show straight away; falls back to the cached app when offline.
-const CACHE = 'darts-v9';
+const CACHE = 'darts-v10';
 const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
