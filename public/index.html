@@ -65,6 +65,42 @@ button:active{transform:scale(.97)}
 .pt{width:100%;border-collapse:collapse;font-size:15px;white-space:nowrap}.pt th{text-align:start;color:var(--dim);font-weight:600;padding:8px;border-bottom:2px solid var(--line)}.pt td{padding:8px;border-bottom:1px solid var(--line)}.pt td:first-child{font-weight:700}
 .empty{color:var(--dim);background:var(--pan);padding:16px;border-radius:12px}.wipe{margin-top:20px;color:#ff7a80;background:none;border:2px solid #ff7a8055}
 .pick{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.pick button{flex:1 1 0;min-width:0;min-height:44px;font-size:17px;padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:2px solid var(--pc);background:none;color:var(--pc)}.pick button.sel{background:var(--pc);color:#fff}
+.bar{display:flex;align-items:center;gap:10px;padding:4px 0 10px;border-bottom:4px solid;border-image:linear-gradient(90deg,var(--p0) 50%,var(--p1) 50%) 1}
+.mbtn{min-height:44px;width:48px;padding:0;display:grid;place-items:center;flex:none}
+.bt{flex:1;display:flex;flex-direction:column;line-height:1.15}.bt b{font:800 22px "Barlow Condensed",sans-serif;letter-spacing:2px}.bt .fmt{font-size:13px;color:var(--dim)}
+.bar .st{font-size:12px;text-align:end;max-width:40%}
+.pl{margin-top:24px!important}
+.en{display:block!important;max-width:620px;margin:0 auto}
+.dr{display:flex;gap:8px;align-items:stretch}.dr .disp{flex:1;padding:6px 14px}.disp output{font-size:48px!important}
+.undo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;min-width:68px;padding:0 8px}
+.err{min-height:20px!important;margin:4px 2px!important}
+.qk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}.qk button{font-size:21px;min-height:46px;background:#232a26}
+.kp{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}.kp button{min-height:58px!important;font-size:30px}.kp .w2{grid-column:span 2}.kp .z,.kp .bk{font-size:17px;color:var(--dim)}.kp .bk{font-size:26px}
+.nm svg{opacity:.55;flex:none}
+.sheetbg{position:fixed;inset:0;background:#000a;z-index:20;animation:fade .15s}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--pan);border-radius:20px 20px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom));display:grid;gap:8px;max-width:560px;margin:0 auto;box-shadow:0 -10px 40px #000a;animation:up .2s ease-out}
+.sheet button{width:100%;text-align:start;padding:0 16px;min-height:52px;font-size:20px}.sheet .inv{background:var(--grn);color:#fff}.sheet .warn{color:#ff8a8f}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 4px 6px}.sh b{font:800 22px "Barlow Condensed",sans-serif;letter-spacing:1px}.sh span{font-size:13px;color:var(--dim)}
+@keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
+.lnk{background:none!important;color:var(--dim)!important;text-decoration:underline;width:100%;margin-top:10px;font:600 16px Barlow,sans-serif}
+.set{border-top:0!important;padding:0!important;background:none!important}
+.step{display:flex;gap:12px;background:var(--pan);border-radius:16px;padding:16px;margin-top:12px}
+.stepn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--pan2);display:grid;place-items:center;font:800 17px "Barlow Condensed",sans-serif;color:var(--dim)}
+.stepb{flex:1;min-width:0}.stepb h2{margin:2px 0 8px!important;font-size:24px!important}
+.invite .stepn{background:var(--grn);color:#fff}.invite.ok .stepn{background:var(--grn)}
+.invite.ok .stepn{font-size:0}.invite.ok .stepn::after{content:"";width:10px;height:16px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+.invite p{margin:0 0 10px;font-size:14px;color:var(--dim)}
+.code{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.code span{font-size:13px;color:var(--dim)}.code b{font:800 26px "Barlow Condensed",sans-serif;letter-spacing:3px;margin-inline-end:auto}.code .inv{background:var(--grn);color:#fff}
+.who label{font-weight:700;margin:0 0 6px!important}.who input{margin-top:8px;min-height:44px!important;padding:8px 12px!important}
+.hint{font-size:13px;color:var(--dim);margin:10px 0 0}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}.opt:first-of-type{border-top:0}.opt>span{font-weight:600}
+.opt.col{flex-direction:column;align-items:stretch}
+.seg{display:flex;background:#000;border-radius:12px;padding:3px;gap:3px}.seg button{min-height:42px;font-size:18px;padding:0 14px;background:none;color:var(--dim);border-radius:9px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg button.sel{background:var(--ink);color:#111}.seg button.p0.sel,.seg button.p1.sel{background:var(--pc);color:#fff}
+.opt.col .fl{display:flex;gap:8px}.opt.col .seg{flex:1}.opt.col .seg button{flex:1}
+.step2{display:flex;align-items:center;gap:10px}.step2 button{width:44px;min-height:44px;padding:0;font-size:26px}.step2 button:disabled{opacity:.35}.step2 b{min-width:70px;text-align:center;font:700 20px "Barlow Condensed",sans-serif}
+.sw{width:58px;min-height:34px!important;height:34px;border-radius:99px!important;padding:0!important;background:#3a423d!important;position:relative}.sw i{position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}.sw.on{background:var(--grn)!important}.sw.on i{transform:translateX(24px)}
+.go{margin-top:14px!important}
 .chk{display:flex!important;gap:10px;align-items:center}.chk input{width:24px;height:24px;accent-color:var(--grn)}
 .go{width:100%;margin-top:20px;background:var(--red);color:#fff;font-size:26px;min-height:56px}
 .note{font-size:13px;color:var(--dim);margin-top:14px}
@@ -206,26 +242,37 @@ function fromHash(){const h=location.hash.slice(1).toUpperCase();if(ROOM_RE.test
 /* views */
 const PLAYERS=['Charlie','Finno'];
 function picks(p){return`<div class="pick">${PLAYERS.map(n=>`<button type="button" data-pk="${p}" data-nm="${esc(n)}" class="${nk(S.setup.names[p])===nk(n)?'sel':''}" aria-pressed="${nk(S.setup.names[p])===nk(n)}">${esc(n)}</button>`).join('')}</div>`}
+function seg(field,opts,cur,label){return`<div class="seg" role="group" aria-label="${label}">${opts.map(([v,t,cls])=>`<button type="button" data-set="${field}" data-v="${v}" class="${cls||''}${String(v)===String(cur)?' sel':''}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')}</div>`}
 function setupView(){
-  const s=S.setup;
-  return`<form class="set" id="sf">${shareBar()}<h2 style="margin-top:16px">New match</h2><p>Tap Invite friend to send them the link. Each of you can type your own name here, and you both see every change live.</p><div class="err" role="status">${esc(msg)}</div>
-  <div class="row"><div class="p0"><label for="n0">Player 1</label><input type="text" id="n0" maxlength="20" value="${esc(s.names[0])}">${picks(0)}</div>
-  <div class="p1"><label for="n1">Player 2</label><input type="text" id="n1" maxlength="20" value="${esc(s.names[1])}">${picks(1)}</div></div>
-  <div class="row"><div><label for="gs">Game</label><select id="gs">${[301,501,701].map(v=>`<option ${v===s.start?'selected':''}>${v}</option>`).join('')}</select></div>
-  <div><label for="fl">First to</label><select id="fl">${[1,2,3,4,5,6,7].map(v=>`<option value="${v}" ${v===s.first?'selected':''}>${v} ${s.sets?'set':'leg'}${v>1?'s':''}</option>`).join('')}</select></div></div>
-  <div class="row"><div><label for="fm">Format</label><select id="fm"><option value="0" ${s.sets?'':'selected'}>Legs</option><option value="1" ${s.sets?'selected':''}>Sets</option></select></div>
-  ${s.sets?`<div><label for="ls">Legs to win a set</label><select id="ls">${[2,3,4].map(v=>`<option value="${v}" ${v===s.sets?'selected':''}>${v} legs</option>`).join('')}</select></div>`:'<div></div>'}</div>
-  <label for="op">Throws first</label><div class="fl"><select id="op"><option value="0" ${s.opener===0?'selected':''}>${esc(s.names[0])}</option><option value="1" ${s.opener===1?'selected':''}>${esc(s.names[1])}</option></select><button type="button" id="cf">Flip a coin</button></div>
-  ${S.flip?`<div class="coin p${S.flip.w}" aria-live="polite"><i></i><div><small>Coin flip</small><b>${esc(s.names[S.flip.w])} throws first</b></div></div>`:''}
-  <label class="chk"><input type="checkbox" id="db" ${s.dbl?'checked':''}> Double out</label>
+  const s=S.setup,unit=s.sets?'set':'leg',here=peers>1;
+  return`<form class="set" id="sf">
+  <section class="step invite${here?' ok':''}"><div class="stepn">1</div><div class="stepb">
+    <h2>${here?'Your friend is here':'Invite your friend'}</h2>
+    <p class="live">${statusText()}</p>
+    <div class="code"><span>Game code</span><b>${room}</b><button type="button" class="${here?'':'inv'}" id="sh">${here?'Send link again':'Send invite link'}</button></div>
+  </div></section>
+  <div class="err" role="status">${esc(msg)}</div>
+  <section class="step"><div class="stepn">2</div><div class="stepb"><h2>Who's playing?</h2>
+  <div class="row"><div class="p0 who"><label for="n0">Player 1</label>${picks(0)}<input type="text" id="n0" maxlength="20" value="${esc(s.names[0])}" aria-label="Player 1 name"></div>
+  <div class="p1 who"><label for="n1">Player 2</label>${picks(1)}<input type="text" id="n1" maxlength="20" value="${esc(s.names[1])}" aria-label="Player 2 name"></div></div>
+  <p class="hint">Tap a name or type one. Each phone can set its own.</p></div></section>
+  <section class="step"><div class="stepn">3</div><div class="stepb"><h2>Match</h2>
+    <div class="opt"><span>Game</span>${seg('start',[[301,'301'],[501,'501'],[701,'701']],s.start,'Game')}</div>
+    <div class="opt"><span>Format</span>${seg('sets',[[0,'Legs'],[s.sets||3,'Sets']],s.sets,'Format')}</div>
+    <div class="opt"><span>First to</span><div class="step2"><button type="button" data-set="first" data-v="${s.first-1}" ${s.first<=1?'disabled':''} aria-label="Fewer">−</button><b>${s.first} ${unit}${s.first>1?'s':''}</b><button type="button" data-set="first" data-v="${s.first+1}" ${s.first>=7?'disabled':''} aria-label="More">+</button></div></div>
+    ${s.sets?`<div class="opt"><span>Legs to win a set</span>${seg('sets',[[2,'2'],[3,'3'],[4,'4']],s.sets,'Legs to win a set')}</div>`:''}
+    <div class="opt"><span>Double out</span><button type="button" class="sw${s.dbl?' on':''}" role="switch" aria-checked="${s.dbl}" data-set="dbl" data-v="${!s.dbl}" aria-label="Double out"><i></i></button></div>
+    <div class="opt col"><span>Throws first</span><div class="fl">${seg('opener',[[0,esc(s.names[0]),'p0'],[1,esc(s.names[1]),'p1']],s.opener,'Throws first')}<button type="button" id="cf">Flip a coin</button></div></div>
+    ${S.flip?`<div class="coin p${S.flip.w}" aria-live="polite"><i></i><div><small>Coin flip</small><b>${esc(s.names[S.flip.w])} throws first</b></div></div>`:''}
+  </div></section>
   <button class="go" type="submit">Game on</button>
-  <p class="note live">${statusText()}</p></form>`;
+  <button type="button" id="lv" class="lnk">Leave this game</button></form>`;
 }
 function statusText(){
   if(conn!=='live')return'Connecting…';
   return peers>1?'<b>Live</b> · '+peers+' connected':'<b>Live</b> · waiting for your friend to join';
 }
-function liveStatus(){document.querySelectorAll('.live').forEach(e=>e.innerHTML=statusText())}
+function liveStatus(){if(S&&!S.on&&room&&!showRec)return render();document.querySelectorAll('.live').forEach(e=>e.innerHTML=statusText())}
 function shareBar(){return`<div class="share">Game <b>${room}</b><button type="button" class="inv" id="sh">Invite friend</button><button type="button" id="lv">Leave</button></div>`}
 function homeView(){
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -246,7 +293,7 @@ function fmtText(s){return s.start+' · '+(s.dbl?'double out':'straight out')+' 
 function card(p){
   const l=leg(),r=rem(l,p),on=champ()===undefined&&turn(l)===p,st=stats(p);
   const over=champ()!==undefined,c=!over&&S.setup.dbl&&r<=170?checkout(r):null;
-  return`<div class="card p${p} ${on?'on':''}">${on?'<span class="tag">To throw</span>':''}<h2>${renaming===p?`<input id="rn" maxlength="20" value="${esc(S.setup.names[p])}" aria-label="Name" data-p="${p}">`:`<button type="button" class="nm" data-rn="${p}">${esc(S.setup.names[p])} <small>edit</small></button>`}</h2>
+  return`<div class="card p${p} ${on?'on':''}">${on?'<span class="tag">To throw</span>':''}<h2>${renaming===p?`<input id="rn" maxlength="20" value="${esc(S.setup.names[p])}" aria-label="Name" data-p="${p}">`:`<button type="button" class="nm" data-rn="${p}" aria-label="Rename ${esc(S.setup.names[p])}">${esc(S.setup.names[p])}<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></button>`}</h2>
   <div class="big">${r}</div>
   ${dots(p)}
   <div class="stats"><span>Avg <b>${st.avg}</b></span><span>Last <b>${st.last?(st.last.b?'Bust':st.last.s):'–'}</b></span><span>Best <b>${st.hi||'–'}</b></span></div>
@@ -262,20 +309,33 @@ function logView(){
 }
 function gameView(){
   const s=S.setup,w=champ(),l=leg();
-  const hd=`<header class="hd"><h1>Darts</h1><div class="acts"><button id="snd" aria-pressed="${sound}">${sound?'Sound on':'Sound off'}</button><button id="rec">Records</button><button id="un">Undo</button><button id="nm">${conf?'Tap to confirm':'New match'}</button></div>
-  <p>${fmtText(s)} · <span class="st live">${statusText()}</span></p></header>${shareBar()}`;
+  const hd=`<header class="bar"><button type="button" id="menu" class="mbtn" aria-label="Menu" aria-expanded="${menuOpen}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+  <div class="bt"><b>${room}</b><span class="fmt">${fmtText(s)}</span></div><span class="st live">${statusText()}</span></header>`;
   const pl=`<section class="pl${w!==undefined?' done':''}">${card(0)}${card(1)}</section>`;
   let en;
   if(w!==undefined){
     const sc=SETS()?`${setsWon(w)}–${setsWon(1-w)} in sets`:`${won(w)}–${won(1-w)} in legs`,hh=h2h(s.names[0],s.names[1]);
-    en=`<div class="win p${w}"><h2>${esc(s.names[w])} wins</h2><p>${sc} · avg ${stats(w).avg}</p>${hh.n?`<p class="hh">Head to head: ${esc(s.names[0])} <b>${hh.w[0]}</b> – <b>${hh.w[1]}</b> ${esc(s.names[1])}</p>`:''}<div class="wb"><button id="nm2">Play again</button><button id="rec2">Records</button></div></div>`;
+    en=`<div class="win p${w}"><h2>${esc(s.names[w])} wins</h2><p>${sc} · avg ${stats(w).avg}</p>${hh.n?`<p class="hh">Head to head: ${esc(s.names[0])} <b>${hh.w[0]}</b> – <b>${hh.w[1]}</b> ${esc(s.names[1])}</p>`:''}<div class="wb"><button id="nm2">Play again</button><button id="rec2">Records</button><button id="un">Undo last score</button></div></div>`;
   }else{
     const p=turn(l);
-    en=`<section class="en"><div><div class="disp p${p}"><span>${esc(s.names[p])} to throw</span><output id="out">${buf||'0'}</output></div><div class="err" role="status">${esc(msg)}</div>
-    <div class="kp">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button class="bk" data-k="b" aria-label="Delete">⌫</button><button data-k="0">0</button><button class="ok" data-k="e">Enter</button></div></div>
-    <div class="qk"><h3>Quick scores</h3><div>${[26,41,45,60,81,85,95,100,121,125,140].map(v=>`<button data-q="${v}">${v}</button>`).join('')}<button class="t" data-q="180">180</button><button class="z" data-q="0">No score</button><button class="z" data-q="bust">Bust</button></div></div></section>`;
+    const K=n=>`<button data-k="${n}">${n}</button>`;
+    en=`<section class="en"><div class="dr"><div class="disp p${p}"><span>${esc(s.names[p])} to throw</span><output id="out">${buf||'0'}</output></div><button type="button" id="un" class="undo" aria-label="Undo last score"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button></div>
+    <div class="err" role="status">${esc(msg)}</div>
+    <div class="qk" aria-label="Quick scores">${[26,41,45,60,81,85,95,100,121,125,140].map(v=>`<button data-q="${v}">${v}</button>`).join('')}<button class="t" data-q="180">180</button></div>
+    <div class="kp">${K(1)}${K(2)}${K(3)}<button class="bk" data-k="b" aria-label="Delete">⌫</button>${K(4)}${K(5)}${K(6)}<button class="z" data-q="0">No score</button>${K(7)}${K(8)}${K(9)}<button class="z" data-q="bust">Bust</button><button data-k="0" class="w2">0</button><button class="ok w2" data-k="e">Enter</button></div></section>`;
   }
-  return hd+pl+en+logView();
+  return hd+pl+en+logView()+(menuOpen?menuView():'');
+}
+let menuOpen=false;
+function menuView(){
+  return`<div class="sheetbg" id="mx"></div><div class="sheet" role="dialog" aria-label="Menu">
+  <div class="sh"><b>Game ${room}</b><span class="live">${statusText()}</span></div>
+  <button type="button" id="sh" class="inv">Invite friend</button>
+  <button type="button" id="rec">Records &amp; head to head</button>
+  <button type="button" id="snd" aria-pressed="${sound}">${sound?'Caller sound: on':'Caller sound: off'}</button>
+  <button type="button" id="nm" class="warn">${conf?'Tap again to end this match':'New match'}</button>
+  <button type="button" id="lv">Leave game</button>
+  <button type="button" id="mc" class="lnk">Close</button></div>`;
 }
 /* caller: speaks scores on every phone in the game */
 const ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
@@ -403,6 +463,7 @@ function render(){
   if(again){again=false;render()}
 }
 function draw(){
+  if(!S||!S.on)menuOpen=false;
   const a=document.activeElement,f=a&&a.id,typing=a&&a.tagName==='INPUT'&&a.type==='text'?{v:a.value,s:a.selectionStart,e:a.selectionEnd}:null;
   app.innerHTML=showRec?recordsView():!room?homeView():!S?'<p>Connecting to game '+room+'…</p>':S.on?gameView():setupView();
   const n=f&&f!=='sf'&&document.getElementById(f);
@@ -424,14 +485,18 @@ app.addEventListener('submit',e=>{
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||(b.type==='submit'&&b.form))return;
   if(b.id==='ng'){location.hash=newCode();return}
+  if(b.id==='menu'){menuOpen=!menuOpen;conf=false;return render()}
+  if(b.id==='mc'){menuOpen=false;conf=false;return render()}
+  if(b.dataset.set!==undefined){const st=S.setup,f=b.dataset.set,raw=b.dataset.v;let v=f==='dbl'?raw==='true':+raw;
+    if(f==='first'&&(v<1||v>7))return;st[f]=v;if(f==='opener')delete S.flip;return sendOp({f,v})}
   if(b.dataset.pk!==undefined){const p=+b.dataset.pk,n=b.dataset.nm,st=S.setup;
     if(nk(st.names[1-p])===nk(n)&&nk(st.names[p])!==nk(n)){const o=st.names[p];st.names[1-p]=o;sendOp({f:'name',p:1-p,v:o})}  // already taken: swap
     st.names[p]=n;return sendOp({f:'name',p,v:n})}
   if(b.id==='cf'){const w=crypto.getRandomValues(new Uint8Array(1))[0]&1;S.setup.opener=w;S.flip={w,t:Date.now()};return sendOp({f:'opener',v:w,flip:true,t:S.flip.t})}
   if(b.dataset.rn!==undefined){renaming=+b.dataset.rn;render();const i=document.getElementById('rn');if(i){i.focus();i.select()}return}
-  if(b.id==='lv'){location.hash='';return}
+  if(b.id==='lv'){menuOpen=false;location.hash='';return}
   if(b.id==='ins'&&inst){inst.prompt();inst.userChoice.finally(()=>{inst=null;render()});return}
-  if(b.id==='sh'){const url=location.origin+'/#'+room;
+  if(b.id==='sh'){menuOpen=false;const url=location.origin+'/#'+room;
     if(navigator.share){navigator.share({title:'Darts',text:'Join my darts game (code '+room+')',url}).catch(()=>{})}
     else{navigator.clipboard.writeText(url).then(()=>{msg='Invite link copied. Send it to your friend.';render()},()=>{msg='Send your friend this link: '+url;render()})}
     return}
@@ -441,13 +506,15 @@ app.addEventListener('click',e=>{
     msg='';return render()}
   if(b.dataset.q!==undefined){if(b.dataset.q==='bust'){const l=leg(),p=turn(l);msg=S.setup.names[p]+' bust: score stays on '+rem(l,p)+'.';l.visits.push({p,s:0,b:true});buf='';return save()}return submit(+b.dataset.q)}
   if(b.id==='snd'){sound=!sound;try{localStorage.setItem('darts:sound',sound?'on':'off')}catch(e){}if(!sound&&synth)synth.cancel();else say([['Sound on.']]);return render()}
-  if(b.id==='rec'||b.id==='rec2'){showRec=true;wipe=false;scrollTo(0,0);syncRecords();return render()}
+  if(b.id==='rec'||b.id==='rec2'){menuOpen=false;showRec=true;wipe=false;scrollTo(0,0);syncRecords();return render()}
   if(b.id==='rb'){showRec=false;return render()}
   if(b.id==='wipe'){if(!wipe){wipe=true;return render()}HIST=[];saveHist();wipe=false;return render()}
   if(b.id==='un')return undo();
-  if(b.id==='nm'){if(!conf){conf=true;return render()}conf=false;S.on=false;S.legs=[];msg='';return save()}
+  if(b.id==='nm'){if(!conf){conf=true;return render()}conf=false;menuOpen=false;S.on=false;S.legs=[];msg='';return save()}
   if(b.id==='nm2'){S.on=false;S.legs=[];msg='';return save()}
 });
+app.addEventListener('click',e=>{if(e.target.id==='mx'){menuOpen=false;conf=false;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menuOpen){menuOpen=false;render()}});
 app.addEventListener('focusout',e=>{if(e.target.id==='rn')rename(+e.target.dataset.p,e.target.value)});
 app.addEventListener('change',e=>{const t=e.target;
   if(t.id==='h0'||t.id==='h1'){recPick[+t.id[1]]=t.value;return render()}
@@ -462,7 +529,7 @@ app.addEventListener('change',e=>{const t=e.target;
   if(op)sendOp(op)});
 document.addEventListener('keydown',e=>{
   if(e.target.id==='rn'){if(e.key==='Enter'){e.preventDefault();e.target.blur()}else if(e.key==='Escape'){renaming=-1;render()}return}
-  if(showRec||!S||!S.on||champ()!==undefined||e.target.matches('input,select,textarea'))return;
+  if(menuOpen||showRec||!S||!S.on||champ()!==undefined||e.target.matches('input,select,textarea'))return;
   if(/^\d$/.test(e.key)&&buf.length<3){buf=(buf+e.key).replace(/^0+(?=\d)/,'');msg='';render()}
   else if(e.key==='Backspace'){buf=buf.slice(0,-1);render()}
   else if(e.key==='Enter'&&buf!==''){e.preventDefault();submit(+buf)}
