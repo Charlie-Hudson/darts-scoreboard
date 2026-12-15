@@ -137,10 +137,10 @@ function post(){const r=room;fetch(api(),{method:'POST',headers:{'Content-Type':
 function poll(){
   clearTimeout(pollT);if(mode!=='poll'||!room)return;const r=room;
   fetch(api(),{cache:'no-store'}).then(x=>x.json()).then(d=>{
-    if(r!==room)return;let ch=conn!=='live'||peers!==d.n;conn='live';peers=d.n;
+    if(r!==room)return;let ch=conn!=='live';const pc=peers!==d.n;conn='live';peers=d.n;
     if(dirty||!d.s){S=S||local()||DEF();dirty=false;post();ch=true}
     else if(d.v!==lastV){lastV=d.v;if(JSON.stringify(d.s)!==JSON.stringify(S)){S=d.s;keep();ch=true}}
-    if(ch)render();
+    if(ch)render();else if(pc)liveStatus();
   }).catch(()=>{if(conn!=='off'){conn='off';render()}}).finally(()=>{if(r===room)pollT=setTimeout(poll,document.hidden?5000:1200)});
 }
 function startPoll(){if(mode==='poll')return;mode='poll';if(ws){const w=ws;ws=null;w.onclose=null;try{w.close()}catch(x){}}poll()}
@@ -153,13 +153,13 @@ function connect(){
   const guard=setTimeout(()=>{if(!opened&&ws===w)startPoll()},5000);
   w.onopen=()=>{opened=true;clearTimeout(guard);retry=0;fails=0;conn='live';send({t:'join',room});render()};
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
-    let ch=false;
-    if(m.n&&m.n!==peers){peers=m.n;ch=true}
+    let ch=false,pc=false;
+    if(m.n&&m.n!==peers){peers=m.n;pc=true}
     if(m.t==='state'){
       if(m.s&&!dirty){if(JSON.stringify(m.s)!==JSON.stringify(S)){S=m.s;keep();ch=true}}
       else{S=S||local()||DEF();dirty=false;send({t:'set',s:S});ch=true}
     }
-    if(ch)render()};
+    if(ch)render();else if(pc)liveStatus()};
   w.onclose=()=>{clearTimeout(guard);if(ws!==w)return;conn='off';render();
     if(!opened&&++fails>=2)return startPoll();
     setTimeout(()=>{if(room&&ws===w)connect()},Math.min(1000*2**retry++,10000))};
@@ -181,12 +181,13 @@ function setupView(){
   ${S.flip?`<div class="coin" aria-live="polite"><i></i><div><small>Coin flip</small><b>${esc(s.names[S.flip.w])} throws first</b></div></div>`:''}
   <label class="chk"><input type="checkbox" id="db" ${s.dbl?'checked':''}> Double out</label>
   <button class="go" type="submit">Game on</button>
-  <p class="note">${statusText()}</p></form>`;
+  <p class="note live">${statusText()}</p></form>`;
 }
 function statusText(){
   if(conn!=='live')return'Connecting…';
   return peers>1?'<b>Live</b> · '+peers+' connected':'<b>Live</b> · waiting for your friend to join';
 }
+function liveStatus(){document.querySelectorAll('.live').forEach(e=>e.innerHTML=statusText())}
 function shareBar(){return`<div class="share">Game <b>${room}</b><button type="button" class="inv" id="sh">Invite friend</button><button type="button" id="lv">Leave</button></div>`}
 function homeView(){
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -216,7 +217,7 @@ function logView(){
 function gameView(){
   const s=S.setup,w=champ(),l=leg();
   const hd=`<header class="hd"><h1>Darts</h1><div class="acts"><button id="un">Undo</button><button id="nm">${conf?'Tap to confirm':'New match'}</button></div>
-  <p>${s.start} · ${s.dbl?'double out':'straight out'} · first to ${s.first} · <span class="st">${statusText()}</span></p></header>${shareBar()}`;
+  <p>${s.start} · ${s.dbl?'double out':'straight out'} · first to ${s.first} · <span class="st live">${statusText()}</span></p></header>${shareBar()}`;
   const pl=`<section class="pl">${card(0)}${card(1)}</section>`;
   let en;
   if(w!==undefined){
