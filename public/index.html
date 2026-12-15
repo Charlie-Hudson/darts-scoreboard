@@ -130,6 +130,9 @@ function send(m){
   if(ws&&ws.readyState===1){ws.send(JSON.stringify(m));return true}return false}
 function save(){keep();if(!send({t:'set',s:S}))dirty=true;render()}
 function api(){return'/api/r/'+room+'?id='+CID}
+function sendOp(op){keep();render();
+  if(mode==='poll'){const r=room;fetch(api(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op})}).then(x=>x.json()).then(d=>{if(r===room)peers=d.n}).catch(()=>{dirty=true});return}
+  if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'op',op}));else dirty=true}
 function post(){const r=room;fetch(api(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({s:S})}).then(x=>x.json()).then(d=>{if(r!==room)return;lastV=d.v;peers=d.n;dirty=false}).catch(()=>{dirty=true})}
 function poll(){
   clearTimeout(pollT);if(mode!=='poll'||!room)return;const r=room;
@@ -225,7 +228,14 @@ function gameView(){
   }
   return hd+pl+en+logView();
 }
+let drawing=false,again=false;
 function render(){
+  if(drawing){again=true;return}
+  drawing=true;
+  try{draw()}finally{drawing=false}
+  if(again){again=false;render()}
+}
+function draw(){
   const a=document.activeElement,f=a&&a.id,typing=a&&a.tagName==='INPUT'&&a.type==='text'?{v:a.value,s:a.selectionStart,e:a.selectionEnd}:null;
   app.innerHTML=!room?homeView():!S?'<p>Connecting to game '+room+'…</p>':S.on?gameView():setupView();
   const n=f&&f!=='sf'&&document.getElementById(f);
@@ -234,19 +244,19 @@ function render(){
 function readSetup(){const g=id=>document.getElementById(id);if(!g('n0'))return;
   S.setup={names:[g('n0').value.trim().slice(0,20)||'Player 1',g('n1').value.trim().slice(0,20)||'Player 2'],start:+g('gs').value,dbl:g('db').checked,first:+g('fl').value,opener:+g('op').value}}
 let renaming=-1;
-function rename(p,v){v=v.trim().slice(0,20);renaming=-1;if(v&&v!==S.setup.names[p]){S.setup.names[p]=v;save()}else render()}
+function rename(p,v){v=v.trim().slice(0,20);renaming=-1;if(v&&v!==S.setup.names[p]){S.setup.names[p]=v;sendOp({f:'name',p,v})}else render()}
 /* events */
 app.addEventListener('submit',e=>{
   e.preventDefault();
   const g=id=>document.getElementById(id);
   if(e.target.id==='jf'){const c=g('jc').value.trim().toUpperCase();if(ROOM_RE.test(c)){msg='';location.hash=c}else{msg='Game codes are 4 letters or numbers.';render()}return}
-  readSetup();delete S.flip;
+  delete S.flip;
   S.on=true;S.legs=[{starter:S.setup.opener,visits:[]}];msg='';buf='';save();
 });
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||(b.type==='submit'&&b.form))return;
   if(b.id==='ng'){location.hash=newCode();return}
-  if(b.id==='cf'){readSetup();const w=crypto.getRandomValues(new Uint8Array(1))[0]&1;S.setup.opener=w;S.flip={w,t:Date.now()};return save()}
+  if(b.id==='cf'){const w=crypto.getRandomValues(new Uint8Array(1))[0]&1;S.setup.opener=w;S.flip={w,t:Date.now()};return sendOp({f:'opener',v:w,flip:true})}
   if(b.dataset.rn!==undefined){renaming=+b.dataset.rn;render();const i=document.getElementById('rn');if(i){i.focus();i.select()}return}
   if(b.id==='lv'){location.hash='';return}
   if(b.id==='ins'&&inst){inst.prompt();inst.userChoice.finally(()=>{inst=null;render()});return}
@@ -264,7 +274,13 @@ app.addEventListener('click',e=>{
   if(b.id==='nm2'){S.on=false;S.legs=[];msg='';return save()}
 });
 app.addEventListener('focusout',e=>{if(e.target.id==='rn')rename(+e.target.dataset.p,e.target.value)});
-app.addEventListener('change',e=>{if(e.target.closest('#sf')&&e.target.id!=='rn'){readSetup();save()}});
+app.addEventListener('change',e=>{const t=e.target;if(!t.closest('#sf'))return;const st=S.setup;let op=null;
+  if(t.id==='n0'||t.id==='n1'){const p=+t.id[1];st.names[p]=t.value.trim().slice(0,20)||'Player '+(p+1);op={f:'name',p,v:st.names[p]}}
+  else if(t.id==='gs'){st.start=+t.value;op={f:'start',v:st.start}}
+  else if(t.id==='fl'){st.first=+t.value;op={f:'first',v:st.first}}
+  else if(t.id==='op'){st.opener=+t.value;delete S.flip;op={f:'opener',v:st.opener}}
+  else if(t.id==='db'){st.dbl=t.checked;op={f:'dbl',v:st.dbl}}
+  if(op)sendOp(op)});
 document.addEventListener('keydown',e=>{
   if(e.target.id==='rn'){if(e.key==='Enter'){e.preventDefault();e.target.blur()}else if(e.key==='Escape'){renaming=-1;render()}return}
   if(!S||!S.on||champ()!==undefined||e.target.matches('input,select,textarea'))return;

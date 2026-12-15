@@ -49,6 +49,22 @@ function setState(r, s, except) {
   r.s = s; r.v++;
   broadcast(r, { t: 'state', s: r.s, n: peers(r) }, except);
 }
+// Apply one setup change (a name, the game, who throws first...) to the latest state,
+// so two phones editing different fields at the same moment don't overwrite each other.
+function applyOp(r, op) {
+  const s = r.s;
+  if (!s || !s.setup || !op || typeof op !== 'object') return false;
+  const st = s.setup;
+  if (op.f === 'name' && (op.p === 0 || op.p === 1) && typeof op.v === 'string') st.names[op.p] = op.v.trim().slice(0, 20) || ('Player ' + (op.p + 1));
+  else if (op.f === 'start' && [301, 501, 701].includes(op.v)) st.start = op.v;
+  else if (op.f === 'first' && Number.isInteger(op.v) && op.v >= 1 && op.v <= 7) st.first = op.v;
+  else if (op.f === 'opener' && (op.v === 0 || op.v === 1)) { st.opener = op.v; if (op.flip) s.flip = { w: op.v, t: Date.now() }; else delete s.flip; }
+  else if (op.f === 'dbl' && typeof op.v === 'boolean') st.dbl = op.v;
+  else return false;
+  return true;
+}
+function doOp(r, op) { if (applyOp(r, op)) setState(r, r.s); }
+
 // Plain HTTP fallback for networks that block WebSockets: phones poll GET and send POST.
 function roomApi(req, res, code, id) {
   const r = getRoom(code);
@@ -60,8 +76,9 @@ function roomApi(req, res, code, id) {
   req.on('data', c => { body += c; if (body.length > 200 * 1024) req.destroy(); });
   req.on('end', () => {
     let m; try { m = JSON.parse(body); } catch { res.writeHead(400); return res.end(); }
-    if (!m.s || typeof m.s !== 'object') { res.writeHead(400); return res.end(); }
-    setState(r, m.s);
+    if (m.op) doOp(r, m.op);
+    else if (m.s && typeof m.s === 'object') setState(r, m.s);
+    else { res.writeHead(400); return res.end(); }
     reply({ v: r.v, n: peers(r) });
   });
 }
@@ -83,6 +100,9 @@ wss.on('connection', ws => {
     } else if (m.t === 'set' && room && m.s && typeof m.s === 'object') {
       room.t = Date.now();
       setState(room, m.s, ws);
+    } else if (m.t === 'op' && room) {
+      room.t = Date.now();
+      doOp(room, m.op);
     }
   });
   ws.on('close', () => {
