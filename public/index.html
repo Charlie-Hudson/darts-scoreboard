@@ -91,7 +91,8 @@ button:active{transform:scale(.97)}
 .invite.ok .stepn{font-size:0}.invite.ok .stepn::after{content:"";width:10px;height:16px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
 .invite p{margin:0 0 10px;font-size:14px;color:var(--dim)}
 .code{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.code span{font-size:13px;color:var(--dim)}.code b{font:800 26px "Barlow Condensed",sans-serif;letter-spacing:3px;margin-inline-end:auto}.code .inv{background:var(--grn);color:#fff}
-.who label{font-weight:700;margin:0 0 6px!important}.who input{margin-top:8px;min-height:44px!important;padding:8px 12px!important}
+.whos{display:grid;gap:10px}.who{display:flex;align-items:center;gap:10px}.who .wl{flex:none;width:68px;font-weight:700;color:var(--pc)}.who .pick{flex:1;margin-top:0}
+.opt.col .fl{flex-wrap:wrap}.opt.col .fl .seg{flex:1 1 100%}.opt.col .fl #cf{flex:1 1 100%;min-height:44px}.who input{margin-top:8px;min-height:44px!important;padding:8px 12px!important}
 .hint{font-size:13px;color:var(--dim);margin:10px 0 0}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}.opt:first-of-type{border-top:0}.opt>span{font-weight:600}
 .opt.col{flex-direction:column;align-items:stretch}
@@ -122,6 +123,13 @@ button:active{transform:scale(.97)}
 .gm .qk{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-bottom:5px}.gm .qk button{min-height:38px;font-size:17px;padding:0}
 .gm .kp{gap:5px!important}.gm .kp button{font-size:26px}.gm .kp .z{font-size:14px}
 @media (max-height:600px){main{padding-top:max(8px,env(safe-area-inset-top))!important}.gm{min-height:440px}.gm .stats{display:none}.gm .big{font-size:clamp(40px,12vw,60px)}.gm .qk button{min-height:34px;font-size:16px}.gm .kp{grid-auto-rows:minmax(34px,1fr)}.gm .kp button{font-size:22px}.gm .pl{margin:6px 0!important}.gm .bar{padding-bottom:4px}.gm .dr .disp output{font-size:30px!important}}
+.dr{position:relative}
+.flash{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;background:var(--grn);color:#fff;text-align:center;pointer-events:none;animation:flash 1.5s ease-out forwards;box-shadow:0 6px 24px #0008}
+.flash b{font:800 30px/1.05 "Barlow Condensed",sans-serif;overflow-wrap:anywhere;padding:0 8px}.flash small{font-size:12px;opacity:.9}
+.flash.bust{background:#c2414b}.flash.gs{background:linear-gradient(135deg,var(--pc),color-mix(in srgb,var(--pc) 55%,#000))}
+.win~.flash,.flash:not(.dr .flash){position:fixed;left:16px;right:16px;top:40%;inset-block-end:auto;height:90px;max-width:560px;margin:0 auto}
+@keyframes flash{0%{opacity:0;transform:scale(.92)}8%{opacity:1;transform:scale(1.03)}16%{transform:scale(1)}75%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.flash{animation:none!important;opacity:1}}
 .chk{display:flex!important;gap:10px;align-items:center}.chk input{width:24px;height:24px;accent-color:var(--grn)}
 .go{width:100%;margin-top:20px;background:var(--red);color:#fff;font-size:26px;min-height:56px}
 .note{font-size:13px;color:var(--dim);margin-top:14px}
@@ -139,7 +147,7 @@ button:active{transform:scale(.97)}
 </style></head><body><main id="app"><p>Loading…</p></main><script>
 {
 const app=document.getElementById('app');
-const DEF=()=>({on:false,setup:{names:['Player 1','Player 2'],start:501,dbl:true,first:3,opener:0},legs:[]});
+const DEF=()=>({on:false,setup:{names:['Charlie','Finno'],start:501,dbl:true,first:3,opener:0},legs:[]});
 let S=null,room=null,ws=null,conn='off',peers=0,retry=0,dirty=false,inst=null,mode='ws',pollT=0,lastV=-1,fails=0;
 const CID=Math.random().toString(36).slice(2,12);
 let buf='',msg='',conf=false;
@@ -192,11 +200,11 @@ function stats(p){let pts=0,n=0,hi=0,last=null;S.legs.forEach(l=>l.visits.forEac
 function submit(s){
   msg='';
   if(champ()!==undefined)return;
-  if(!Number.isInteger(s)||s<0||s>180||BAD.includes(s)){msg=s+" isn't possible with three darts.";buf='';return render()}
+  if(!Number.isInteger(s)||s<0||s>180||BAD.includes(s)){msg=s+" isn't possible with three darts.";buf='';buzz([20,40,20,40,20]);return render()}
   const l=leg(),p=turn(l),r=rem(l,p),nr=r-s;
   let b=nr<0||(S.setup.dbl&&nr===1);
   if(nr===0&&S.setup.dbl&&!checkout(s)){msg="You can't check out "+s+" on a double.";buf='';return render()}
-  l.visits.push({p,s,b});
+  l.visits.push({p,s,b});buzz(b?[40,60,40]:35);
   if(b)msg=S.setup.names[p]+' bust: score stays on '+r+'.';
   if(nr===0&&!b){
     l.win=p;
@@ -274,9 +282,8 @@ function setupView(){
   </div></section>
   <div class="err" role="status">${esc(msg)}</div>
   <section class="step"><div class="stepn">2</div><div class="stepb"><h2>Who's playing?</h2>
-  <div class="row"><div class="p0 who"><label for="n0">Player 1</label>${picks(0)}<input type="text" id="n0" maxlength="20" value="${esc(s.names[0])}" aria-label="Player 1 name"></div>
-  <div class="p1 who"><label for="n1">Player 2</label>${picks(1)}<input type="text" id="n1" maxlength="20" value="${esc(s.names[1])}" aria-label="Player 2 name"></div></div>
-  <p class="hint">Tap a name or type one. Each phone can set its own.</p></div></section>
+  <div class="whos"><div class="p0 who"><span class="wl">Player 1</span>${picks(0)}</div>
+  <div class="p1 who"><span class="wl">Player 2</span>${picks(1)}</div></div></div></section>
   <section class="step"><div class="stepn">3</div><div class="stepb"><h2>Match</h2>
     <div class="opt"><span>Game</span>${seg('start',[[301,'301'],[501,'501'],[701,'701']],s.start,'Game')}</div>
     <div class="opt"><span>Format</span>${seg('sets',[[0,'Legs'],[s.sets||3,'Sets']],s.sets|0,'Format')}</div>
@@ -315,7 +322,7 @@ function fmtText(s){return s.start+' · '+(s.dbl?'double out':'straight out')+' 
 function card(p){
   const l=leg(),r=rem(l,p),on=champ()===undefined&&turn(l)===p,st=stats(p);
   const over=champ()!==undefined,c=!over&&S.setup.dbl&&r<=170?checkout(r):null;
-  return`<div class="card p${p} ${on?'on':''}">${on?'<span class="tag">To throw</span>':''}<h2>${renaming===p?`<input id="rn" maxlength="20" value="${esc(S.setup.names[p])}" aria-label="Name" data-p="${p}">`:`<button type="button" class="nm" data-rn="${p}" aria-label="Rename ${esc(S.setup.names[p])}">${esc(S.setup.names[p])}<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></button>`}</h2>
+  return`<div class="card p${p} ${on?'on':''}">${on?'<span class="tag">To throw</span>':''}<h2>${esc(S.setup.names[p])}</h2>
   <div class="big">${r}</div>
   ${dots(p)}
   <div class="stats"><span>Avg <b>${st.avg}</b></span><span>Last <b>${st.last?(st.last.b?'Bust':st.last.s):'–'}</b></span><span>Best <b>${st.hi||'–'}</b></span></div>
@@ -337,11 +344,11 @@ function gameView(){
   let en;
   if(w!==undefined){
     const sc=SETS()?`${setsWon(w)}–${setsWon(1-w)} in sets`:`${won(w)}–${won(1-w)} in legs`,hh=h2h(s.names[0],s.names[1]);
-    en=`<div class="win p${w}"><h2>${esc(s.names[w])} wins</h2><p>${sc} · avg ${stats(w).avg}</p>${hh.n?`<p class="hh">Head to head: ${esc(s.names[0])} <b>${hh.w[0]}</b> – <b>${hh.w[1]}</b> ${esc(s.names[1])}</p>`:''}<div class="wb"><button id="nm2">Play again</button><button id="rec2">Records</button><button id="un">Undo last score</button></div></div>`;
+    en=`${flashView()}<div class="win p${w}"><h2>${esc(s.names[w])} wins</h2><p>${sc} · avg ${stats(w).avg}</p>${hh.n?`<p class="hh">Head to head: ${esc(s.names[0])} <b>${hh.w[0]}</b> – <b>${hh.w[1]}</b> ${esc(s.names[1])}</p>`:''}<div class="wb"><button id="nm2">Play again</button><button id="rec2">Records</button><button id="un">Undo last score</button></div></div>`;
   }else{
     const p=turn(l);
     const K=n=>`<button data-k="${n}">${n}</button>`;
-    en=`<section class="en"><div class="dr"><div class="disp p${p}"><span>${esc(s.names[p])} to throw</span><output id="out">${buf||'0'}</output></div><button type="button" id="un" class="undo" aria-label="Undo last score"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button></div>
+    en=`<section class="en"><div class="dr">${flashView()}<div class="disp p${p}"><span>${esc(s.names[p])} to throw</span><output id="out">${buf||'0'}</output></div><button type="button" id="un" class="undo" aria-label="Undo last score"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button></div>
     <div class="err" role="status">${esc(msg)}</div>
     <div class="qk" aria-label="Quick scores">${[26,41,45,60,81,85,95,100,121,125,140].map(v=>`<button data-q="${v}">${v}</button>`).join('')}<button class="t" data-q="180">180</button></div>
     <div class="kp">${K(1)}${K(2)}${K(3)}<button class="bk" data-k="b" aria-label="Delete">⌫</button>${K(4)}${K(5)}${K(6)}<button class="z" data-q="0">No score</button>${K(7)}${K(8)}${K(9)}<button class="z" data-q="bust">Bust</button><button data-k="0" class="w2">0</button><button class="ok w2" data-k="e">Enter</button></div></section>`;
@@ -392,6 +399,7 @@ function callOut(){
   const L=S.legs;let lg=L[L.length-1];
   if(!lg.visits.length&&L.length>1)lg=L[L.length-2];
   const v=lg.visits[lg.visits.length-1];if(!v)return;
+  flashFor(v,lg);
   const nm=S.setup.names;
   if(lg.win===v.p){
     if(champ()!==undefined)return say([['Game shot, and the match, to '+nm[v.p]+'!',{rate:.95}]]);
@@ -476,6 +484,24 @@ function recordsView(){
   <p class="note">${serverRec?'Saved on the server, so every phone sees the same records.':serverRec===false?'Saved on this phone. Your friend\u2019s phone keeps its own copy of the matches you play together.':'Checking the server…'}</p>
   ${serverRec?'':`<button type="button" id="wipe" class="wipe">${wipe?'Tap again to delete all records':'Delete all records'}</button>`}</section>`;
 }
+/* confirmation when a score goes in: a buzz on this phone, a flash on every phone */
+let flash=null;
+const hap=(()=>{try{const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.cssText='position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';
+  const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;l.appendChild(i);document.body.appendChild(l);return l}catch(e){return null}})();
+function buzz(ms){
+  try{if(navigator.vibrate&&navigator.vibrate(ms||35))return}catch(e){}
+  try{hap&&hap.click()}catch(e){}   // iPhone (iOS 18+): toggling a switch gives a haptic tick
+}
+function flashFor(v,lg){
+  const nm=S.setup.names[v.p],won=lg.win===v.p;
+  const txt=won?'Game shot · '+nm:v.b?'Bust · '+nm+' stays on '+rem(lg,v.p):v.s===0?'No score · '+nm:'✓ '+v.s+' · '+nm;
+  flash={t:Date.now(),p:v.p,txt,off:conn!=='live',kind:won?'gs':v.b?'bust':'ok'};
+  setTimeout(()=>{if(flash&&Date.now()-flash.t>=1500){flash=null;render()}},1550);
+}
+function flashView(){
+  if(!flash)return'';const age=Date.now()-flash.t;if(age>1500)return'';
+  return`<div class="flash ${flash.kind} p${flash.p}" style="animation-delay:-${age}ms" role="status"><b>${esc(flash.txt)}</b>${flash.off?'<small>Saved · sends when you’re back online</small>':''}</div>`;
+}
 let drawing=false,again=false;
 function render(){
   callOut();recordMatch();
@@ -526,7 +552,7 @@ app.addEventListener('click',e=>{
   if(b.dataset.k!==undefined){const k=b.dataset.k;
     if(k==='b')buf=buf.slice(0,-1);else if(k==='e'){if(buf!=='')return submit(+buf)}else if(buf.length<3)buf=(buf+k).replace(/^0+(?=\d)/,'');
     msg='';return render()}
-  if(b.dataset.q!==undefined){if(b.dataset.q==='bust'){const l=leg(),p=turn(l);msg=S.setup.names[p]+' bust: score stays on '+rem(l,p)+'.';l.visits.push({p,s:0,b:true});buf='';return save()}return submit(+b.dataset.q)}
+  if(b.dataset.q!==undefined){if(b.dataset.q==='bust'){const l=leg(),p=turn(l);msg=S.setup.names[p]+' bust: score stays on '+rem(l,p)+'.';l.visits.push({p,s:0,b:true});buzz([40,60,40]);buf='';return save()}return submit(+b.dataset.q)}
   if(b.id==='snd'){sound=!sound;try{localStorage.setItem('darts:sound',sound?'on':'off')}catch(e){}if(!sound&&synth)synth.cancel();else say([['Sound on.']]);return render()}
   if(b.id==='rec'||b.id==='rec2'){menuOpen=false;showRec=true;wipe=false;scrollTo(0,0);syncRecords();return render()}
   if(b.id==='rb'){showRec=false;return render()}
